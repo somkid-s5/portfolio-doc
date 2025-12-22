@@ -1,0 +1,228 @@
+/* Smart Knowledge Hub - Custom Theme Styles */
+
+/* Import Google Fonts - Including Thai fonts */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* Root Variables */
+:root {
+  --smart-bg: #050505;
+  --smart-emerald: #10b981;
+  --smart-emerald-light: #34d399;
+  --smart-emerald-dark: #059669;
+  --smart-gray: #6b7280;
+  --smart-text: #e5e7eb;
+  --smart-glow: rgba(16, 185, 129, 0.3);
+  
+  /* Font Stacks with Thai support */
+  --font-sans: 'Space Grotesk', 'IBM Plex Sans Thai', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Noto Sans Thai', monospace;
+}
+
+/* Dark Theme Overrides */
+.dark {
+  --nextra-primary-hue: 160deg;
+  --nextra-primary-saturation: 84%;
+}
+
+/* Background styling */
+html.dark {
+  background: var(--smart-bg);
+}
+
+html.dark body {
+  background: var(--smart-bg);
+  font-family: var(--font-sans);
+}
+
+/* Typography */
+html.dark .nx-text-primary-600 {
+  color: var(--smart-emerald) !important;
+}
+
+/* Apply Thai-friendly fonts to all text */
+html.dark {
+  font-family: var(--font-sans);
+}
+
+html.dark p,
+html.dark li,
+html.dark span,
+html.dark div {
+  font-family: var(--font-sans);
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark h5,
+html.dark h6 {
+  font-family: 'Space Grotesk', 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif;
+}
+
+/* Navigation styling - Terminal aesthetic */
+html.dark nav a {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}
+
+/* Sidebar styling */
+html.dark .nx-sidebar {
+  background: rgba(5, 5, 5, 0.95);
+  border-right: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+html.dark .nx-sidebar-container {
+  background: transparent;
+}
+
+/* Links with emerald glow on hover */
+html.dark a:hover {
+  color: var(--smart-emerald-light) !important;
+  text-shadow: 0 0 10px var(--smart-glow);
+}
+
+/* Code blocks - Terminal style */
+html.dark pre {
+  background: rgba(0, 0, 0, 0.6) !important;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: 8px;
+}
+
+html.dark code {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* Inline code */
+html.dark :not(pre) > code {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--smart-emerald-light);
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+
+/* Headers with emerald accent */
+html.dark h1, 
+html.dark h2, 
+html.dark h3, 
+html.dark h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+}
+
+html.dark h1 {
+  border-bottom: 2px solid var(--smart-emerald);
+  padding-bottom: 0.5rem;
+}
+
+/* Callouts / Notes styling */
+html.dark .nx-callout {
+  border-left: 4px solid var(--smart-emerald);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+/* Search bar */
+html.dark .nx-search input {
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+html.dark .nx-search input:focus {
+  border-color: var(--smart-emerald);
+  box-shadow: 0 0 0 2px var(--smart-glow);
+}
+
+/* Cards / Content blocks - Glassmorphism */
+html.dark .nextra-cards {
+  background: rgba(16, 185, 129, 0.02);
+  border: 1px solid rgba(16, 185, 129, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+/* Table styling */
+html.dark table {
+  border-collapse: collapse;
+}
+
+html.dark th {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--smart-emerald);
+  font-family: 'IBM Plex Mono', monospace;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+html.dark td, html.dark th {
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  padding: 0.75rem 1rem;
+}
+
+html.dark tr:hover {
+  background: rgba(16, 185, 129, 0.05);
+}
+
+/* Scrollbar styling */
+html.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: var(--smart-bg);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.3);
+  border-radius: 4px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--smart-emerald);
+}
+
+/* Selection color */
+html.dark ::selection {
+  background: rgba(16, 185, 129, 0.3);
+  color: #fff;
+}
+
+/* Blockquote */
+html.dark blockquote {
+  border-left: 4px solid var(--smart-emerald);
+  background: rgba(16, 185, 129, 0.03);
+  padding: 1rem;
+  font-style: italic;
+  color: var(--smart-text);
+}
+
+/* Footer */
+html.dark footer {
+  border-top: 1px solid rgba(16, 185, 129, 0.2);
+  background: rgba(5, 5, 5, 0.95);
+}
+
+/* TOC (Table of Contents) */
+html.dark .nx-toc a.nx-text-primary-600 {
+  border-left: 2px solid var(--smart-emerald);
+  padding-left: 0.5rem;
+}
+
+/* Animations */
+@keyframes glow {
+  0%, 100% {
+    text-shadow: 0 0 5px var(--smart-glow);
+  }
+  50% {
+    text-shadow: 0 0 20px var(--smart-glow), 0 0 30px var(--smart-emerald);
+  }
+}
+
+html.dark .glow-text {
+  animation: glow 2s ease-in-out infinite;
+}
