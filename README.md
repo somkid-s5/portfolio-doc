@@ -15,7 +15,7 @@
     <a href="https://smart-knowledge-hub.vercel.app"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://www.smart-th.com">Portfolio</a>
+    <a href="https://smart-th.com">Portfolio</a>
     ·
     <a href="https://github.com/Somkid-s5/my-knowledge-hub/issues">Report Bug</a>
     ·
@@ -53,7 +53,7 @@
 
 **Smart Knowledge Hub** is a centralized repository for technical documentation, tutorials, and development insights. It is designed to act as a "second brain" — capturing knowledge on everything from DevOps and Cloud Infrastructure to Frontend Development and System Architecture.
 
-The project is built on **Nextra**, utilizing the power of Next.js and MDX to create a high-performance, content-focused website. The design mirrors the aesthetic of my main portfolio ([smart-th.com](https://smart-th.com)), featuring:
+The project is built on **Nextra**, utilizing the power of Next.js and MDX to create a high-performance, content-focused website. It complements the main portfolio at [smart-th.com](https://smart-th.com), featuring:
 
 * 🌑 **Premium Dark Mode**: Easy on the eyes with a sleek, modern UI.
 * ✨ **Glassmorphism & Glow Effects**: A distinct visual style using emerald accents (`#10b981`).
@@ -117,19 +117,20 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## 📂 Project Structure
 
 ```bash
-my-knowledge-hub/
+portfolio-doc/
 ├── pages/
 │   ├── blog/          # Blog posts
 │   ├── docs/          # Technical documentation
-│   ├── _app.mdx       # Global styles and layout wrappers
-│   └── _meta.json     # Site structure configuration
+│   ├── _app.tsx       # Global app wrapper
+│   └── _meta.ts       # Top-level site navigation
 ├── public/            # Static assets (images, logos)
+├── styles/            # Global theme styling
 ├── theme.config.tsx   # Nextra theme configuration
 └── package.json       # Project dependencies
 ```
 
 ## 📞 Contact
 
-Somkid - [GitHub](https://github.com/Somkid-s5) - [Website](https://www.smart-th.com)
+Somkid - [GitHub](https://github.com/Somkid-s5) - [Website](https://smart-th.com)
 
 Project Link: [https://github.com/Somkid-s5/my-knowledge-hub](https://github.com/Somkid-s5/my-knowledge-hub)

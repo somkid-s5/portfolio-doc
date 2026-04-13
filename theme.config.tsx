@@ -147,7 +147,7 @@ const config: DocsThemeConfig = {
 
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
           <a
-            href="https://www.smart-th.com"
+            href="https://smart-th.com"
             target="_blank"
             rel="noopener noreferrer"
             style={{
