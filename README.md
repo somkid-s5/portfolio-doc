@@ -131,6 +131,7 @@ portfolio-doc/
 
 ## 📞 Contact
 
-Somkid - [GitHub](https://github.com/Somkid-s5) - [Website](https://smart-th.com)
+- Website: [smart-th.com](https://smart-th.com)
+- GitHub: [@somkid-s5](https://github.com/somkid-s5)
 
-Project Link: [https://github.com/Somkid-s5/my-knowledge-hub](https://github.com/Somkid-s5/my-knowledge-hub)
+
