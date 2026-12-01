@@ -1,0 +1,42 @@
+---
+title: Enterprise Runbooks
+---
+
+# Enterprise Runbooks
+
+Reference-checked operational procedures curated from production & lab systems administration notes covering **Oracle Solaris / SPARC**, **Oracle Database 19c**, **Linux Storage & NTP**, **TLS / OpenSSH Hardening**, and **Windows PowerShell Operations**.
+
+> **Operational Safety Standard:** Every procedure uses generic example hosts (`server.example.com`, `ntp1.example.com`) and sample device paths. Always confirm storage mapping, change approval, and verified backups before running state-changing commands on production hosts.
+
+---
+
+## Unix / Solaris & SPARC Infrastructure
+
+- [**Solaris 11.4 — ZFS Pool, Add Disk & Expand LUN**](/docs/runbooks/solaris-zfs-storage)
+  Pre-checks (`zpool status`, `cfgadm`, `format`), `zpool create` dry-run/execution, adding mirrored `vdev`s, and expanding SAN LUNs via `zpool online -e`.
+- [**SPARC T8 — Oracle ILOM CLI & Hardware Health Check**](/docs/runbooks/sparc-t8-ilom-health)
+  Inspecting fault state (`fmadm faulty`), ILOM sensors, PSU/fan/temp telemetry (`show /System`), and service processor network health.
+- [**Solaris 11.4 — NTP Client & SMF Inspection**](/docs/runbooks/solaris-ntp-smf)
+  Configuring `/etc/inet/ntp.conf`, enabling `svc:/network/ntp:default`, verifying peer offset (`ntpq -p`), and checking SMF faults (`svcs -xv`).
+
+---
+
+## Oracle Database & Enterprise Linux
+
+- [**Oracle 19c — Listener Health Check & Recovery**](/docs/runbooks/oracle-listener-health)
+  Validating `ORACLE_HOME`, `lsnrctl status`, `lsnrctl services`, local/remote registration, and `tnsping` diagnostics.
+- [**Linux — LVM / XFS / ext4 Online Expansion**](/docs/runbooks/linux-lvm-expansion)
+  Read-only inspection (`lsblk -f`, `pvs`, `vgs`, `lvs`), creating PVs/VGs/LVs, and online expansion with `lvextend -r` (`xfs_growfs` / `resize2fs`).
+- [**Oracle Linux — NTP Client with Chrony**](/docs/runbooks/oracle-linux-chrony-ntp)
+  Configuring `/etc/chrony.conf` pools/servers, verifying `chronyc tracking` and `chronyc sources -v`, and validating `timedatectl`.
+
+---
+
+## Security & Windows Operations
+
+- [**TLS — Convert PFX to CRT, Key & Chain**](/docs/runbooks/tls-pfx-conversion)
+  Extracting leaf certificate, CA chain, and private key cleanly with `openssl pkcs12`, enforcing `chmod 600`, and verifying modulus/SPKI match.
+- [**SSH — Safe Host Key Change Recovery**](/docs/runbooks/ssh-host-key-recovery)
+  Diagnosing `REMOTE HOST IDENTIFICATION HAS CHANGED`, verifying out-of-band SHA256 fingerprints, and surgically replacing entries via `ssh-keygen -R`.
+- [**PowerShell — Windows Services & Ops Audit**](/docs/runbooks/windows-powershell-ops)
+  Read-only Windows service checks (`Get-Service`), WinRM readiness, installed hotfix/patch verification (`Get-HotFix`), and event log filtering.

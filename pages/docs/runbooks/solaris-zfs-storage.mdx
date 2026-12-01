@@ -1,0 +1,132 @@
+---
+title: "Solaris 11.4 — ZFS Pool, Add Disk & Expand LUN"
+---
+
+# Solaris 11.4 — ZFS Pool, Add Disk & Expand LUN
+
+*Oracle Solaris 11.4 · Storage · Solaris*
+
+**Official Reference:** [https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/taking-devices-storage-pool-offline-or-returning-online.html](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/taking-devices-storage-pool-offline-or-returning-online.html)
+
+---
+
+> v1.0 • 27 พ.ย. 2026 • ตรวจสอบกับ Oracle Documentation แล้ว • รอ Lab/Production validation
+
+## 1. ขอบเขตและหลักการ
+
+ใช้กับ Oracle Solaris 11.4 และ ZFS ของ Oracle ไม่ใช่ OpenZFS บน Linux. Pool รวมพื้นที่จาก top-level vdev; dataset ใช้พื้นที่จาก pool. Mirror และ RAID-Z ให้ redundancy ภายใน vdev แต่ถ้า top-level vdev สูญเสียทั้งชุด อาจเสียทั้ง pool. คู่มือนี้ใช้ data pool เป็นหลัก; rpool ต้องใช้ขั้นตอนสำหรับ boot disk โดยเฉพาะ
+
+| งาน | คำสั่งหลัก |
+| --- | --- |
+| สร้าง pool ใหม่ | zpool create |
+| เพิ่ม vdev ใหม่ | zpool add |
+| ขยาย device ที่ใหญ่ขึ้น | zpool online -e |
+| เพิ่ม dataset | zfs create |
+
+## 2. Pre-check
+
+มี change approval, backup ที่ restore ได้, mapping จาก hypervisor/SAN, WWN/serial และแผน downtime. ตรวจ pool state และงาน resilver/scrub ก่อน
+
+```bash
+zpool status -v
+zpool list
+zfs list -o name,used,avail,mountpoint
+iostat -En
+cfgadm -al
+devfsadm -c disk
+echo | format
+```
+
+ตรวจ target disk กับ storage owner; ตรวจว่าดิสก์ไม่ถูกใช้งานโดย pool, filesystem หรือระบบอื่น. อย่าตอบ Y ใน format/fdisk/label โดยอัตโนมัติ. ตรวจ slice และ label ตาม platform (SPARC/x86) และชนิด LUN. หากไม่ทราบ mapping ให้หยุด
+
+## 3. สร้าง data pool ใหม่ (Lab)
+
+ตัวอย่าง c2t1d0 และ c2t2d0 เป็น disk ใหม่ที่ตรวจสอบแล้ว. ใช้ mirror หากเหมาะสมกับ storage design; ถ้า SAN มี RAID อยู่แล้วให้วาง redundancy ร่วมกับ storage admin. อย่าใช้ disk ตัวอย่างกับ production ตรงๆ
+
+```bash
+zpool create -n datapool mirror c2t1d0 c2t2d0
+# ตรวจ dry-run ก่อนอนุมัติขั้นถัดไป
+zpool create datapool mirror c2t1d0 c2t2d0
+zfs create datapool/oracle
+zfs set mountpoint=/u01 datapool/oracle
+zpool status datapool
+zfs list datapool/oracle
+df -h /u01
+```
+
+หาก /u01 มีไฟล์เดิม ให้หยุดเพื่อวางแผน migrate ก่อน mount. ZFS mountpoint ถูกจัดการผ่าน dataset property ปกติไม่ต้องเพิ่ม /etc/vfstab. กำหนด ownership ตาม application
+
+## 4. เพิ่ม capacity ด้วย vdev ใหม่
+
+หาก pool เดิมประกอบด้วย mirror ให้เพิ่ม mirrored vdev ที่มี redundancy สอดคล้องกัน. การเพิ่ม disk เดี่ยวเข้า mirror pool ไม่ใช่การเพิ่มสมาชิก mirror แต่ทำให้เกิด top-level vdev แบบไม่ redundant และเพิ่มความเสี่ยง
+
+```bash
+zpool status datapool
+zpool add -n datapool mirror c2t3d0 c2t4d0
+# เมื่อ topology ถูกตรวจและอนุมัติ
+zpool add datapool mirror c2t3d0 c2t4d0
+zpool status datapool
+zpool list datapool
+```
+
+ไม่ใช้ -f ข้าม warning. ไม่ใช้วิธีนี้กับ rpool. การเพิ่ม vdev อาจย้อนกลับไม่ได้ ขึ้นกับชนิด vdev และ Solaris release; ห้ามสมมติว่าสามารถ remove ได้
+
+## 5. ขยาย LUN / virtual disk เดิม
+
+1. ยืนยันชื่อ device จาก zpool status และตรวจขนาดก่อนทำ
+2. เพิ่ม capacity ของ LUN/virtual disk ที่ storage/hypervisor
+3. ตรวจ Solaris เห็น capacity ใหม่ (driver/hypervisor อาจต้อง rescan หรือ maintenance)
+4. ตรวจ whole disk vs slice; ถ้า slice ไม่โต ต้องวางแผนขยาย slice ตาม platform/label ก่อน ห้ามเขียน label ทับโดยเดา
+
+```bash
+zpool status datapool
+zpool get autoexpand datapool
+zpool list datapool
+# ใช้ leaf device จริงจาก zpool status
+zpool online -e datapool c2t1d0
+zpool list datapool
+zfs list -o name,used,avail,quota,refquota,mountpoint
+```
+
+ใน mirror หรือ RAID-Z ต้องขยายสมาชิกที่จำเป็นทั้งหมดก่อนจึงได้ capacity เพิ่ม. autoexpand=on เป็น policy ทางเลือก ไม่เปิดอัตโนมัติหากไม่มีอนุมัติ. สำหรับ rpool ตรวจข้อกำหนด root pool/boot slice และ bootability ตาม Oracle guide ก่อนเปลี่ยน
+
+## 6. Verification
+
+```bash
+zpool status -v datapool
+zpool list datapool
+zfs list -r datapool
+zfs get quota,refquota,reservation datapool/oracle
+df -h /u01
+iostat -En
+```
+
+ต้อง ONLINE, ไม่มี error เพิ่มจาก baseline, capacity ใหม่ตาม expected และ application อ่าน/เขียนได้. ขนาด df อาจไม่เพิ่มหาก dataset มี quota/refquota. บันทึก topology, size, และ health ก่อน/หลัง
+
+## 7. Troubleshooting / Recovery
+
+| อาการ | แนวทาง |
+| --- | --- |
+| disk ไม่พบ | ตรวจ LDOM vdisk mapping/SAN zoning/LUN masking/driver |
+| pool ไม่โต | ตรวจขนาด leaf, slice, สมาชิก mirror/RAID-Z |
+| df ไม่โต | ตรวจ dataset quota และ reservation |
+| DEGRADED/FAULTED | หยุด capacity change; แก้ fault ก่อน |
+| dry-run ผิด topology | ห้ามรันคำสั่งจริง |
+
+ไม่ shrink LUN ที่ ZFS ใช้งานอยู่เพื่อ rollback. หากผิด topology ให้ประสาน Oracle/storage support และวางแผน migrate/restore. Snapshot ใน pool เดิมไม่ป้องกัน pool failure
+
+## 8. Lab
+
+ใช้ Solaris VM แยกพร้อม virtual disks ใหม่ สร้าง mirrored datapool และ dataset, เขียนไฟล์ตรวจ checksum, เพิ่มขนาด virtual disk ทั้งคู่แล้ว online -e และตรวจ capacity; ทดลองเพิ่ม mirrored vdev เฉพาะ Lab
+
+ต้นฉบับเพิ่มเติม: ADD DISK TO POOL • NEW DISK ON SOLARIS
+
+[Creating pools](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/creating-zfs-storage-pools.html) • [Adding devices](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/adding-devices-storage-pool.html) • [Root pool practices](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/root-pool-creation-practices.html)
+
+## แหล่งอ้างอิง
+
+ต้นฉบับ: เพิ่มขนาดดิสก์ Solaris
+
+[Oracle Official Documentation](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/taking-devices-storage-pool-offline-or-returning-online.html)
+
+Revision 1.0 — เขียนใหม่จากต้นฉบับ เพิ่ม safety gates, verification และ recovery

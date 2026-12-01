@@ -1,38 +1,37 @@
 ---
-title: Documentation
+title: Documentation Overview
 ---
 
-# 📚 Technical Documentation
+# Technical Documentation & Enterprise Runbooks
 
-Welcome to the **Smart Knowledge Hub** documentation section. Here you'll find comprehensive guides and tutorials on various technical topics.
+Welcome to **Smart Knowledge Hub** — practical documentation covering enterprise systems administration, Unix/Linux storage & hardware operations, Oracle Database diagnostics, security hardening, and modern DevOps workflows.
 
-## Categories
+## Enterprise Runbooks (New)
 
-### 🖥️ System Administration
+Reference-checked operational guides for production & lab infrastructure:
 
-Learn how to configure and manage Linux servers, from basic setup to advanced automation.
+| Track | Runbooks | Focus |
+| --- | --- | --- |
+| **Solaris & SPARC** | [ZFS Storage](/docs/runbooks/solaris-zfs-storage) · [SPARC T8 ILOM](/docs/runbooks/sparc-t8-ilom-health) · [Solaris NTP & SMF](/docs/runbooks/solaris-ntp-smf) | `zpool`/`zfs`, `fmadm`/`show /System`, `svcadm` |
+| **Database & Linux** | [Oracle 19c Listener](/docs/runbooks/oracle-listener-health) · [Linux LVM Expansion](/docs/runbooks/linux-lvm-expansion) · [Oracle Linux Chrony](/docs/runbooks/oracle-linux-chrony-ntp) | `lsnrctl`, `lvextend -r`, `chronyc` |
+| **Security & Windows** | [TLS PFX Conversion](/docs/runbooks/tls-pfx-conversion) · [SSH Host Key Recovery](/docs/runbooks/ssh-host-key-recovery) · [PowerShell Ops](/docs/runbooks/windows-powershell-ops) | OpenSSL, OpenSSH `known_hosts`, WinRM/Services |
 
-### 🐳 Containerization
-
-Master Docker and Kubernetes for modern application deployment and orchestration.
-
-### ☁️ Cloud Infrastructure
-
-Deploy and manage cloud resources using AWS, Terraform, and infrastructure as code practices.
-
-### 🔐 Security
-
-Implement security best practices to protect your systems and applications.
+See all guides in [**Enterprise Runbooks →**](/docs/runbooks).
 
 ---
 
-## Getting Started
+## Infrastructure & DevOps Foundations
 
-Choose a topic from the sidebar to begin exploring. Each guide includes:
+- [**Linux Server Setup**](/docs/linux-server-setup) — Initial hardening, UFW firewall, and SSH key setup
+- [**Docker Basics**](/docs/docker-basics) — Containers, Compose stacks, and runtime management
+- [**Kubernetes Introduction**](/docs/kubernetes-intro) — Pods, Deployments, Services, and Ingress concepts
+- [**GitHub Actions CI/CD**](/docs/github-actions) — Automated testing, linting, and deployment pipelines
+- [**Terraform IaC**](/docs/terraform-intro) — Declarative cloud infrastructure provisioning
 
-- 📝 Step-by-step instructions
-- 💻 Code examples you can copy
-- 💡 Best practices and tips
-- ⚠️ Common pitfalls to avoid
+---
 
-> **Pro Tip:** Use the search bar (Ctrl+K) to quickly find specific topics.
+## Cross-Links
+
+- [Engineering Blog](/blog)
+- [Portfolio Profile (`smart-th.com`)](https://smart-th.com)
+- [Credly Badges](https://www.credly.com/users/somkid-sodsai.cc51961a)

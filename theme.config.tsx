@@ -1,58 +1,64 @@
-import React from "react";
-import { DocsThemeConfig } from "nextra-theme-docs";
+import React from 'react'
+import type { DocsThemeConfig } from 'nextra-theme-docs'
 
 const config: DocsThemeConfig = {
   logo: (
-    <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-      <img
-        src="/Logo.png"
-        alt="Smart Knowledge Hub Logo"
-        style={{ width: "32px", height: "32px", borderRadius: "6px" }}
-      />
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '10px',
+        fontWeight: 600,
+        letterSpacing: '-0.01em',
+        color: '#f1f5f9',
+      }}
+    >
       <span
         style={{
-          fontSize: "18px",
-          fontWeight: 700,
-          fontFamily: "'Space Grotesk', sans-serif",
-          letterSpacing: "0.05em",
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: '26px',
+          height: '26px',
+          borderRadius: '6px',
+          border: '1px solid rgba(16, 185, 129, 0.45)',
+          backgroundColor: 'rgba(16, 185, 129, 0.12)',
+          color: '#34d399',
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: '12px',
+          fontWeight: 600,
         }}
       >
-        SMART KNOWLEDGE HUB
+        S_
       </span>
-    </div>
+      <span>Smart Knowledge Hub</span>
+    </span>
   ),
   project: {
-    link: "https://github.com/Somkid-s5",
+    link: 'https://github.com/somkid-s5/portfolio-doc',
   },
-  docsRepositoryBase: "https://github.com/Somkid-s5/my-knowledge-hub",
-  head: ({ title, meta }: any) => (
+  docsRepositoryBase: 'https://github.com/somkid-s5/portfolio-doc/tree/main',
+  color: {
+    hue: 158,
+    saturation: 82,
+  },
+  darkMode: false,
+  nextThemes: {
+    defaultTheme: 'dark',
+    forcedTheme: 'dark',
+  },
+  head: (
     <>
-      <title>
-        {title ? `${title} – Smart Knowledge Hub` : "Smart Knowledge Hub"}
-      </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>Smart Knowledge Hub | Enterprise Runbooks &amp; Infrastructure Docs</title>
       <meta
         name="description"
-        content={
-          (meta && meta.description) ||
-          "Smart Knowledge Hub - Technical documentation and blog by SMART"
-        }
+        content="Enterprise infrastructure runbooks, Solaris/SPARC operations, Oracle 19c administration, Linux LVM/Chrony, TLS/SSH hardening, and cloud notes by Somkid Sodsai."
       />
-      <meta
-        name="og:title"
-        content={
-          title ? `${title} – Smart Knowledge Hub` : "Smart Knowledge Hub"
-        }
-      />
-      <link rel="icon" href="/Logo.png" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossOrigin="anonymous"
-      />
-      <link
-        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet"
       />
     </>
@@ -65,141 +71,53 @@ const config: DocsThemeConfig = {
     backToTop: true,
   },
   editLink: {
-    content: "Edit this page on GitHub →",
+    content: 'Edit this page on GitHub →',
   },
   feedback: {
-    content: "Question? Give us feedback →",
-    useLink: () => "https://github.com/Somkid-s5/my-knowledge-hub/issues/new",
+    content: 'Report an issue or suggest an edit →',
+    useLink: () => 'https://github.com/somkid-s5/portfolio-doc/issues/new',
   },
   footer: {
     content: (
       <div
         style={{
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "24px",
-          padding: "40px 0",
-          borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+          display: 'flex',
+          flexWrap: 'wrap',
+          width: '100%',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px',
+          fontSize: '12px',
+          color: '#94a3b8',
         }}
       >
+        <span>© {new Date().getFullYear()} Somkid Sodsai · Smart Knowledge Hub</span>
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            opacity: 0.8,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '16px',
+            fontFamily: "'IBM Plex Mono', monospace",
           }}
         >
-          <div
-            style={{
-              width: "4px",
-              height: "4px",
-              borderRadius: "50%",
-              background: "#10b981",
-              boxShadow: "0 0 8px #10b981",
-            }}
-          />
-          <span
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: "11px",
-              color: "#10b981",
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-            }}
-          >
-            System Status: Operational
-          </span>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "8px",
-            textAlign: "center",
-          }}
-        >
-          <span
-            style={{
-              fontSize: "14px",
-              fontWeight: 600,
-              fontFamily: "'Space Grotesk', sans-serif",
-              letterSpacing: "0.02em",
-            }}
-          >
-            © {new Date().getFullYear()}{" "}
-            <span style={{ color: "#10b981" }}>SMART</span> KNOWLEDGE HUB
-          </span>
-          <span
-            style={{
-              fontSize: "12px",
-              opacity: 0.5,
-              fontFamily: "'Space Grotesk', sans-serif",
-            }}
-          >
-            Documentation for the curious mind. Built with passion.
-          </span>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          <a
-            href="https://smart-th.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              fontSize: "12px",
-              fontWeight: 600,
-              color: "inherit",
-              textDecoration: "none",
-              fontFamily: "'IBM Plex Mono', monospace",
-              transition: "all 0.2s ease",
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.color = "#10b981")}
-            onMouseOut={(e) => (e.currentTarget.style.color = "inherit")}
-          >
-            PORTFOLIO <span style={{ fontSize: "10px", opacity: 0.6 }}>↗</span>
+          <a href="https://smart-th.com" target="_blank" rel="noopener noreferrer">
+            smart-th.com
           </a>
-          <div
-            style={{
-              width: "1px",
-              height: "12px",
-              background: "rgba(255, 255, 255, 0.1)",
-            }}
-          />
+          <a href="https://github.com/somkid-s5" target="_blank" rel="noopener noreferrer">
+            github.com/somkid-s5
+          </a>
           <a
-            href="https://github.com/Somkid-s5"
+            href="https://www.credly.com/users/somkid-sodsai.cc51961a"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              fontSize: "12px",
-              fontWeight: 600,
-              color: "inherit",
-              textDecoration: "none",
-              fontFamily: "'IBM Plex Mono', monospace",
-              transition: "all 0.2s ease",
-              display: "flex",
-              alignItems: "center",
-              gap: "4px",
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.color = "#10b981")}
-            onMouseOut={(e) => (e.currentTarget.style.color = "inherit")}
           >
-            GITHUB <span style={{ fontSize: "10px", opacity: 0.6 }}>↗</span>
+            Credly
           </a>
         </div>
       </div>
     ),
   },
-  nextThemes: {
-    defaultTheme: "dark",
-  },
-};
+}
 
-export default config;
+export default config

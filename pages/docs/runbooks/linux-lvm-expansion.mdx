@@ -1,0 +1,185 @@
+---
+title: "Linux — LVM / XFS / ext4 Online Expansion"
+---
+
+# Linux — LVM / XFS / ext4 Online Expansion
+
+*RHEL/Oracle Linux 8–9; Ubuntu LVM (ตรวจ package และ filesystem) · Storage · Linux*
+
+**Official Reference:** [https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/basic-logical-volume-management_configuring-and-managing-logical-volumes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/basic-logical-volume-management_configuring-and-managing-logical-volumes)
+
+---
+
+> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+
+## 1. วัตถุประสงค์และขอบเขต
+
+ใช้กับ linear LVM บน Linux สำหรับสร้าง mount point ใหม่หรือขยาย filesystem เดิม โดยไม่ครอบคลุม LUKS, thin pool, multipath หรือ RAID ซึ่งต้องใช้ขั้นตอนเฉพาะ ห้ามใช้กับ disk ที่ยังไม่ยืนยัน ownership
+
+| ชั้น | หน้าที่ | ตัวอย่าง |
+| --- | --- | --- |
+| Disk/partition | อุปกรณ์ block | /dev/sdb หรือ /dev/sda3 |
+| PV | พื้นที่ที่ LVM จัดการ | /dev/sdb |
+| VG | กลุ่มพื้นที่จาก PV | vg_data |
+| LV | logical block device | /dev/vg_data/lv_data |
+| Filesystem | โครงสร้างเก็บไฟล์ | XFS/ext4 |
+| Mount point | ตำแหน่งที่เข้าถึงไฟล์ | /u01 |
+
+> pvcreate และ mkfs สามารถทำลายข้อมูลเดิมได้; การ resize partition มีความเสี่ยง ไม่ใช้ one-liner ใน production. ตัวอย่าง device ทุกตัวต้องตรวจสอบก่อนใช้
+
+## 2. Pre-check และสำรองข้อมูล
+
+ต้องมีสิทธิ์ sudo, backup ที่กู้คืนได้, change approval, console access และพื้นที่เพียงพอ ตรวจสอบว่าไม่ใช่ disk ของระบบอื่นหรือ multipath component
+
+```bash
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS,UUID,MODEL,SERIAL
+findmnt -o TARGET,SOURCE,FSTYPE /
+df -hT
+sudo pvs -o pv_name,vg_name,pv_size,pv_free
+sudo vgs
+sudo lvs -a -o lv_name,vg_name,lv_size,segtype,devices
+sudo blkid
+```
+
+บันทึกผลก่อนทำ change; สำรอง metadata ด้วย sudo vgcfgbackup สำหรับ VG เดิม และสำรอง partition table หากจะเปลี่ยนขนาด (เช่น sudo sfdisk --dump /dev/sda > sda-partition-backup.txt). Metadata ไม่ใช่ backup ของข้อมูล
+
+## 3. กรณี A — สร้าง mount /u01 จาก disk ใหม่
+
+ตัวอย่าง VM lab: disk /dev/sdb ใหม่ 120 GiB, LV 100 GiB, XFS. หากมีไฟล์เดิมใน /u01 ให้หยุดเพื่อวางแผนย้ายข้อมูลก่อน mount
+
+```bash
+sudo wipefs -n /dev/sdb
+sudo lsblk -f /dev/sdb
+```
+
+ตรวจว่าไม่มี signature และไม่มีการใช้งาน หากพบ signature ให้หยุด ไม่ลบทิ้งโดยอัตโนมัติ
+
+```bash
+sudo pvcreate /dev/sdb
+sudo vgcreate vg_data /dev/sdb
+sudo lvcreate -L 100G -n lv_data vg_data
+sudo mkfs.xfs /dev/vg_data/lv_data
+sudo mkdir -p /u01
+sudo mount /dev/vg_data/lv_data /u01
+findmnt /u01
+df -hT /u01
+sudo blkid /dev/vg_data/lv_data
+```
+
+หากต้องการ ext4 ให้ใช้ mkfs.ext4 แทนเท่านั้น ไม่ใช่รันทั้งสองคำสั่ง. ตั้ง owner/group ตามแอปพลิเคชันหลัง mount ไม่ใช้ chmod 777
+
+สำรอง /etc/fstab แล้วเพิ่มเพียงหนึ่งบรรทัดโดยใช้ UUID ที่ได้จาก blkid:
+
+```javascript
+UUID=REPLACE_WITH_REAL_UUID /u01 xfs defaults 0 0
+```
+
+สำหรับ ext4 ใช้ ext4 defaults 0 2 ตามนโยบาย fsck. ตรวจ syntax ก่อนทดสอบ mount ในช่วงที่ไม่มี process ใช้งาน
+
+```bash
+sudo findmnt --verify --verbose
+sudo systemctl daemon-reload
+sudo umount /u01
+sudo mount /u01
+findmnt /u01
+df -hT /u01
+```
+
+## 4. กรณี B — ขยาย disk เดิมที่มี LVM partition
+
+ตัวอย่าง /dev/sda3 เป็น PV สุดท้ายของ disk, VG rhel, LV root. หาก VG มี free space เพียงพอ ข้ามไปขั้นตอน lvextend
+
+1. เพิ่ม virtual disk ที่ hypervisor หรือ storage ตาม change plan
+2. ตรวจ disk size; สำหรับ SCSI ที่มี rescan attribute ให้ใช้คำสั่งด้านล่าง (NVMe/อุปกรณ์อื่นใช้วิธีของ driver)
+
+```bash
+echo 1 | sudo tee /sys/class/block/sda/device/rescan
+lsblk /dev/sda
+sudo parted /dev/sda unit s print free
+```
+
+3. ตรวจว่ามีพื้นที่ว่างต่อท้าย partition 3 จริง และห้ามเปลี่ยน start sector. หาก partition ไม่ใช่ตัวสุดท้ายหรือมี extended partition ให้หยุดวางแผนเฉพาะ
+
+```bash
+sudo parted /dev/sda resizepart 3 100%
+sudo partprobe /dev/sda
+lsblk /dev/sda
+```
+
+หาก kernel ยังเห็นขนาดเดิมหรือ device busy ให้หยุดและจัด maintenance/reboot ตามความเหมาะสม ห้าม pvresize ต่อโดยเดาว่าขยายแล้ว
+
+```bash
+sudo pvresize /dev/sda3
+sudo pvs
+sudo vgs
+sudo lvextend -L +10G /dev/rhel/root
+sudo lvs
+```
+
+4. ตรวจ filesystem ด้วย findmnt / แล้วเลือกเพียงหนึ่งคำสั่ง
+
+```bash
+# XFS (mounted)
+sudo xfs_growfs /
+# ext4 (แทนคำสั่ง XFS)
+sudo resize2fs /dev/rhel/root
+```
+
+ถ้า PV อยู่บน whole disk ให้ pvresize บน device นั้นโดยไม่แก้ partition. ทางเลือก lvextend -r ใช้ได้ในกรณี filesystem ที่รองรับ แต่แยกขั้นตอนจะวินิจฉัยปัญหาได้ง่ายกว่า. ไม่แนะนำ +100%FREE หากต้องเผื่อ capacity สำหรับ LV อื่น
+
+## 5. กรณี C — เพิ่ม disk ใหม่เข้า VG เดิม
+
+ใช้เมื่อไม่ขยาย disk เดิม ตรวจ signature เช่นกรณี A แล้ว:
+
+```bash
+sudo pvcreate /dev/sdc
+sudo vgextend vg_data /dev/sdc
+sudo vgs
+sudo lvextend -L +20G /dev/vg_data/lv_data
+sudo xfs_growfs /u01
+```
+
+ถ้า ext4 ให้ใช้ resize2fs กับ LV. LV ที่กินหลาย PV อาจสูญเสียข้อมูลเมื่อ PV ใด PV หนึ่งเสีย; LVM linear ไม่ใช่ RAID
+
+## 6. Verification / Acceptance
+
+```bash
+sudo pvs
+sudo vgs
+sudo lvs -o lv_name,lv_size,devices
+lsblk -f
+df -hT
+findmnt /u01
+sudo findmnt --verify
+```
+
+ตัวอย่างสมมติ: root LV 50 GiB → 60 GiB, filesystem ขยายตาม (df อาจไม่เท่ากับ LV เพราะ metadata). ตรวจ application health และ monitor I/O errors
+
+## 7. Troubleshooting และ recovery
+
+| อาการ | ตรวจสอบ/แนวทาง |
+| --- | --- |
+| Disk ไม่เห็นขนาดใหม่ | ตรวจ hypervisor, rescan และ kernel log |
+| Partition size ไม่เปลี่ยน | ตรวจ lsblk; นัด reboot หาก kernel ไม่ reread |
+| VG free ไม่เพิ่ม | pvs, ตรวจ PV ที่ resize จริง |
+| LV โตแต่ df ไม่โต | findmnt, filesystem grow ให้ถูกชนิด |
+| Mount failed | UUID, fstab, filesystem type, journal |
+| I/O error | หยุด change, ตรวจ storage, แจ้งผู้ดูแล |
+
+Rollback: การขยาย XFS ไม่สามารถย้อนด้วยการ shrink; ห้าม lvreduce เพื่อแก้กลับ. หากผิดพลาดให้รักษาข้อมูลเดิมและวางแผน restore/migrate จาก backup. กรณีสร้าง LV ใหม่ที่ยังไม่มีข้อมูล สามารถย้อน fstab และ unmount ตาม change plan; การลบ LV/PV ต้องยืนยันแยกต่างหาก
+
+## 8. Hands-on Lab
+
+สร้าง VM disposable พร้อม disk 120 GiB สร้าง /u01 100 GiB ตามกรณี A; เขียนไฟล์ทดสอบและบันทึก sha256sum; ขยายอีก 10 GiB จาก VG free แล้วตรวจ checksum และขนาด. ทดสอบ reboot และตรวจ mount. ห้ามใช้ disk จริงเพื่อทดลอง
+
+แหล่งเดิมเพิ่มเติม: คู่มือขยาย LVM Partition บน Linux • Oracle Linux Set LVM Disk • Linux — LVM / Disk Quick Reference
+
+[Red Hat: Physical volumes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/managing-lvm-physical-volumes_configuring-and-managing-logical-volumes) • [Volume groups](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/managing-lvm-volume-groups_configuring-and-managing-logical-volumes)
+
+## แหล่งอ้างอิงและประวัติ
+
+ต้นฉบับ: คู่มือขยาย LVM Partition บน Linux
+
+เอกสารทางการ: [Official documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/basic-logical-volume-management_configuring-and-managing-logical-volumes)
+
+27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง

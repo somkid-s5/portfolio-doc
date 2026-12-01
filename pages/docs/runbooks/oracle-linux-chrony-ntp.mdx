@@ -1,0 +1,107 @@
+---
+title: "Oracle Linux — NTP Client with Chrony"
+---
+
+# Oracle Linux — NTP Client with Chrony
+
+*Oracle Linux 8/9, RHEL 8/9 (ตรวจรุ่น package) · Operating System · Linux*
+
+**Official Reference:** [https://docs.oracle.com/en/learn/ol-chrony/index.html](https://docs.oracle.com/en/learn/ol-chrony/index.html)
+
+---
+
+> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+
+## 1. หลักการและขอบเขต
+
+NTP ทำให้เวลาระบบตรงกันเพื่อความถูกต้องของ logs, TLS, authentication และ database. Chrony คือชุดโปรแกรมที่มี chronyd (daemon) และ chronyc (client ควบคุม/ตรวจสอบ). Timezone เป็นการแสดงผลเวลา ไม่ใช่การ sync
+
+ใช้ client mode เท่านั้น ไม่เปิด NTP server ให้เครื่องอื่นโดยอัตโนมัติ. ตัวอย่าง [ntp1.example.com](http://ntp1.example.com) และ [ntp2.example.com](http://ntp2.example.com) ต้องเปลี่ยนเป็นแหล่งเวลาที่องค์กรอนุมัติ
+
+## 2. Pre-check
+
+```bash
+cat /etc/os-release
+rpm -q chrony
+timedatectl status
+systemctl status chronyd
+chronyc sources -v
+chronyc tracking
+```
+
+ตรวจ DNS และ outbound UDP 123 ไปยัง NTP server; ต้องอนุญาต traffic ตอบกลับตาม firewall policy. อย่าทดสอบด้วย telnet TCP 123. ตรวจว่า VM tools หรือ daemon อื่นไม่บังคับเวลาแข่งกัน
+
+## 3. ติดตั้งและตั้งค่า
+
+```bash
+sudo dnf install chrony
+sudo cp -a /etc/chrony.conf /etc/chrony.conf.bak
+sudo vi /etc/chrony.conf
+```
+
+คง directives เดิมที่จำเป็น เช่น driftfile, rtcsync และ makestep ตาม policy; แทนที่ server/pool ที่ไม่อนุญาตด้วย source ขององค์กร:
+
+```txt
+server ntp1.example.com iburst
+server ntp2.example.com iburst
+```
+
+iburst ช่วยให้เริ่มเก็บตัวอย่างเร็วขึ้น ไม่ผสม public pool กับ internal โดยไม่อนุมัติ. หากต้องการตั้ง timezone เป็นไทยและได้รับอนุญาต:
+
+```bash
+sudo timedatectl set-timezone Asia/Bangkok
+sudo systemctl enable --now chronyd
+sudo systemctl restart chronyd
+```
+
+## 4. Verification
+
+```bash
+systemctl is-active chronyd
+systemctl is-enabled chronyd
+chronyc sources -v
+chronyc tracking
+chronyc sourcestats -v
+timedatectl status
+```
+
+| ค่า | ความหมาย |
+| --- | --- |
+| \^\* | source ที่ถูกเลือก |
+| \^+ | source ที่ใช้ร่วมในการคำนวณ |
+| \^? | ยังใช้ไม่ได้/ไม่ reachable/ข้อมูลไม่พอ |
+| Reach 377 | ตอบครบ 8 รอบล่าสุด (เลขฐาน 8) |
+| Leap status Normal | ไม่มีภาวะ unsynchronized ตาม tracking |
+
+ตัวอย่างผลที่คาดหวัง: chronyd active, มี \^\*, tracking มี Reference ID และ Leap status Normal. Reach อาจยังต่ำหลัง restart. ใช้ offset threshold ตาม SLA ไม่กำหนดตัวเลขตายตัว
+
+## 5. Troubleshooting
+
+```bash
+getent hosts ntp1.example.com
+sudo journalctl -u chronyd -n 100 --no-pager
+chronyc activity
+chronyc -n sources -v
+```
+
+หาก \^? หรือ Reach 0 ตรวจ DNS, routing, UDP/123, NTP ACL และ server health. หากมีหลาย daemon ให้ตรวจ policy ก่อนปิดตัวใด. ไม่ต้องเปิด inbound NTP service สำหรับ client ปกติ; ถ้าเครื่องเป็น server ต้องตั้ง allow เฉพาะ subnet ที่อนุมัติ และตั้ง firewall ตาม design
+
+> chronyc makestep อาจกระโดดเวลาไปข้างหน้าหรือย้อนหลัง กระทบ DB, cluster และ authentication. ใช้เฉพาะช่วง change ที่อนุมัติและมี source เชื่อถือได้ ไม่ใช้เป็น routine หรือสั่ง hwclock --systohc โดยไม่ตรวจ policy
+
+## 6. Rollback
+
+คืน /etc/chrony.conf จาก backup ที่ตรงกับ change แล้ว restart chronyd; ตรวจ sources/tracking อีกครั้ง. หากเปลี่ยน timezone ให้คืนค่าที่บันทึกไว้ก่อนเริ่ม การแก้ config ไม่ย้อนผลของเวลาที่กระโดดไปแล้ว
+
+## 7. Lab
+
+ใช้ VM แยก: บันทึก tracking ก่อนตั้งค่า เปลี่ยน source เป็น NTP ของ Lab ตรวจ \^\* และ Reach; ทดลอง DNS ผิดใน Lab แล้วคืน config ตรวจว่ากลับมา sync. ห้ามจำลอง clock jump บน production
+
+[Oracle Linux 8: Configuring Network Time](https://docs.oracle.com/en/operating-systems/oracle-linux/8/network/network-ConfiguringNetworkTime.html)
+
+## แหล่งอ้างอิงและประวัติ
+
+ต้นฉบับ: Oracle Linux Set NTP
+
+เอกสารทางการ: [Official documentation](https://docs.oracle.com/en/learn/ol-chrony/index.html)
+
+27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง

@@ -1,0 +1,113 @@
+---
+title: "SPARC T8 — Oracle ILOM CLI & Hardware Health Check"
+---
+
+# SPARC T8 — Oracle ILOM CLI & Hardware Health Check
+
+*SPARC T8 / Oracle ILOM 5.1.x (ตรวจ firmware) · Operating System · Solaris*
+
+**Official Reference:** [https://docs.oracle.com/cd/E79179_01/html/E80510/z4000ca11329396.html](https://docs.oracle.com/cd/E79179_01/html/E80510/z4000ca11329396.html)
+
+---
+
+> v1.0 • 27 พ.ย. 2026 • ตรวจสอบกับ Oracle Documentation แล้ว • รอ Lab/Production validation
+
+## 1. ขอบเขต
+
+ILOM (Integrated Lights Out Manager) คือ service processor (SP) สำหรับ out-of-band management แยกจาก Solaris OS. การ reset SP กับ reset host มีผลกระทบต่างกัน. ใช้ SPARC T8 และตรวจ firmware/model ก่อนทุกครั้ง
+
+## 2. Pre-check
+
+เชื่อมต่อ management network ที่ได้รับอนุญาตผ่าน SSH ด้วยบัญชี named account และตรวจ fingerprint. บันทึก asset ID, firmware, host state, change/incident ticket. ไม่บันทึก credentials ใน documentation หรือ ticket
+
+```txt
+version
+show /System
+show /HOST
+show faulty
+show /SP
+show /SP/network
+```
+
+ใช้ show เพื่อค้น target ที่มีอยู่จริง. /SYS อาจเป็น legacy target; คู่มือนี้ใช้ /System ตาม SPARC T8 Administration Guide. หาก firmware แสดง target ต่างกันให้ตรวจ help และเอกสารตรงรุ่น
+
+## 3. ตรวจ fault และ event
+
+```txt
+show faulty
+show /SP/faultmgmt
+show /SP/logs/event/list
+show /HOST/console/history
+```
+
+บันทึก fault UUID, message ID, FRU/slot, timestamp, status และ event ที่เกี่ยวข้อง. หาก target log ไม่รองรับ ให้สำรวจ show /SP/logs ก่อน. ตรวจ sensor และ hardware health จาก target ที่ show /System แสดง ไม่เดาชื่อ sensor
+
+กรณีต้องดู fault management shell (ผู้มีสิทธิ์ที่เหมาะสม)
+
+```txt
+start /SP/faultmgmt/shell
+fmadm faulty
+exit
+```
+
+ไม่ clear fault ก่อนแก้สาเหตุหรือเปลี่ยน FRU ตาม service manual. หาก fault ยัง active ให้เปิด vendor case
+
+## 4. เปิด host console
+
+```txt
+start /HOST/console
+```
+
+ใช้เพื่อดู boot messages หรือ console OS. ถ้าเห็น ok prompt หมายถึงอยู่ใน OpenBoot context; อย่าสั่ง boot/reset โดยไม่ทราบสถานะ host. ใช้ escape sequence ที่ console แจ้ง (ปกติ #. บน T8) เพื่อกลับ ILOM CLI; ไม่ใช้ stop /System เพื่อออก console
+
+เมื่อเข้า Solaris แล้วตรวจสถานะด้วยคำสั่ง read-only ตามสิทธิ์
+
+```bash
+uname -a
+uptime
+prtdiag
+fmadm faulty
+iostat -En
+zpool status -xv
+svcs -xv
+```
+
+## 5. Power operation (change only)
+
+> Power/reset/break อาจทำให้ host, LDOM และบริการหยุดทั้งหมด. ห้ามใช้กับ production โดยไม่มี change approval, guest/application shutdown plan และ console access. ห้ามใช้ force หรือ send_break_action เป็น routine
+
+| งาน | คำสั่ง/แนวทาง |
+| --- | --- |
+| ตรวจ power state | show /System |
+| เปิด host ที่ยืนยันว่า off | start /System |
+| ปิด host | ทำ graceful OS/guest shutdown ตาม plan; ตรวจ guide ก่อน stop /System |
+| reset host | reset /System เฉพาะ change ที่อนุมัติ |
+| reset service processor | reset /SP เฉพาะเมื่อจำเป็นและตรวจผลกระทบ management |
+
+ตรวจ model-specific procedure ก่อนสั่งจริง; ห้ามข้าม confirmation prompt. หากมี LDOM ให้ตรวจจาก control domain (ldm list) และประสาน owner ทุก guest ก่อน shutdown
+
+## 6. Verification และ troubleshooting
+
+| อาการ | แนวทาง |
+| --- | --- |
+| SSH ILOM เข้าไม่ได้ | ตรวจ management network, ACL, fingerprint, SP health |
+| console ค้าง | ตรวจ host power/state และ console session; อย่า reset เพื่อทดลอง |
+| fault ใน ILOM | เก็บ UUID/FRU, ตรวจ Solaris FMA และ vendor service guide |
+| host boot ไม่ขึ้น | เก็บ console history, POST/boot error; escalate |
+| Solaris กับ ILOM health ไม่ตรง | ตรวจ timestamp, fault lifecycle และ platform docs |
+
+เกณฑ์ผ่าน: SP reachable, host state ตามที่ต้องการ, ไม่มี fault ใหม่, Solaris/LDOM/application health ตาม baseline. หาก hardware fault ยังอยู่ ห้าม mark resolved. Rollback ของ power/reset ไม่ใช่ undo; ใช้ recovery boot/restore ที่อนุมัติและประสาน vendor
+
+## 7. Lab / Drill
+
+ทบทวน read-only commands จาก ILOM Lab หรือ hardware ที่ได้รับอนุญาต. เก็บตัวอย่างผลแบบ redacted. การทดสอบ power/reset ใช้เครื่องนอก production เท่านั้น
+
+[SPARC T8 power on](https://docs.oracle.com/cd/E79179_01/html/E82092/z40003881438311.html) • [Host console](https://docs.oracle.com/cd/E79179_01/html/E82092/z40001381388942.html) • [ILOM 5.1 fault management](https://docs.oracle.com/en/servers/management/ilom/5.1.x/user-guide/fault-management-shell-session-task-and-applicable-cli-target.html)
+
+## แหล่งอ้างอิง
+
+ต้นฉบับ: คู่มือคำสั่งพื้นฐาน  ILOM CLI
+
+[Oracle Official Documentation](https://docs.oracle.com/cd/E79179_01/html/E80510/z4000ca11329396.html)
+
+Revision 1.0 — เขียนใหม่จากต้นฉบับ เพิ่ม safety gates, verification และ recovery

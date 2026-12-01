@@ -1,0 +1,111 @@
+---
+title: "Oracle 19c — Listener Health Check & Recovery"
+---
+
+# Oracle 19c — Listener Health Check & Recovery
+
+*Oracle Database 19c single instance · Database · Oracle*
+
+**Official Reference:** [https://docs.oracle.com/en/database/oracle/oracle-database/manage-listener-utility/index.html](https://docs.oracle.com/en/database/oracle/oracle-database/manage-listener-utility/index.html)
+
+---
+
+> v1.0 • ตรวจสอบกับ Oracle Net Services Documentation • 27 พ.ย. 2026 • ยังไม่ได้ทดสอบกับ Production
+
+## 1. เป้าหมายและขอบเขต
+
+Runbook ตรวจ Oracle Net Listener และการเชื่อมต่อ Oracle Database 19c แบบ single instance/CDB-PDB. RAC/Grid Infrastructure และ SCAN listener ใช้ runbook เฉพาะและ srvctl ตาม owner. Listener รับคำขอและส่งให้ service handler; listener ทำงานไม่เท่ากับ database login สำเร็จ
+
+## 2. Pre-check (อ่านอย่างเดียว)
+
+ใช้ Oracle software owner หรือสิทธิ์ที่อนุมัติ; ตรวจ host, ORACLE_HOME, TNS_ADMIN และชื่อ listener จริง ห้ามสมมติ port หรือ SID. ตัวอย่าง LISTENER เป็นชื่อ default
+
+```bash
+echo "$ORACLE_HOME"
+echo "$TNS_ADMIN"
+lsnrctl status LISTENER
+lsnrctl services LISTENER
+```
+
+ตรวจ listening endpoints, service summary, handler status และ log path ที่แสดงจริง. บน Windows ตรวจ Oracle TNS Listener service ใน Services และ Oracle Home ที่ถูกต้อง
+
+## 3. ตรวจจาก Client
+
+```bash
+tnsping MYDB 3
+sqlplus -L app_readonly@MYDB
+```
+
+ใช้ alias ที่กำหนดจริง; SQL\*Plus จะถาม password ห้ามฝังรหัสผ่านใน command หรือ log. tnsping OK แสดงว่า Oracle Net listener ตอบ ไม่ได้ยืนยัน DB login
+
+```sql
+SELECT sys_context('USERENV','SERVICE_NAME') AS service_name FROM dual;
+SELECT sys_context('USERENV','CON_NAME') AS container_name FROM dual;
+SELECT 1 FROM dual;
+```
+
+หากไม่ใช้ TNS alias สามารถใช้ Easy Connect เช่น sqlplus -L app_readonly@//[db.example.com:1521/appsvc.example.com](http://db.example.com:1521/appsvc.example.com) โดยแทนค่าจริง. ตรวจ firewall, DNS และ port ด้วยเครื่องมือที่อนุมัติ
+
+## 4. ตรวจจาก Database (DBA)
+
+เฉพาะผู้มีสิทธิ์ SYSDBA ที่ได้รับอนุญาต
+
+```sql
+SELECT instance_name, status, database_status FROM v$instance;
+SELECT name, open_mode FROM v$database;
+SELECT name, open_mode FROM v$pdbs;
+SELECT name, network_name FROM v$services;
+SHOW PARAMETER local_listener
+SHOW PARAMETER processes
+SELECT resource_name, current_utilization, max_utilization, limit_value
+FROM v$resource_limit
+WHERE resource_name IN ('processes','sessions');
+```
+
+v$pdbs ใช้กับ CDB; ตรวจ service ที่ต้องการว่าลงทะเบียนกับ listener และ PDB เปิดตาม policy. ไม่สรุปว่าปัญหาคือ processes เต็มเพียงเพราะ ORA-12519; ดู handlers, utilization, alert log และ application connection pool ประกอบ
+
+## 5. Error Decision Table
+
+| Error | แนวทางตรวจ |
+| --- | --- |
+| ORA-12154 | ตรวจ alias, tnsnames.ora, TNS_ADMIN และ connect descriptor |
+| ORA-12541 | ตรวจ host/port, listener status และ firewall |
+| ORA-12514 | service ไม่เป็นที่รู้จักของ listener; ตรวจ service name, PDB, registration |
+| ORA-12519 | ตรวจ handler state, resource limits, connection pool และ log |
+| ORA-01017 | ตรวจ credential/account ผ่านช่องทางอนุมัติ; ไม่ใช่ปัญหา listener โดยตรง |
+| Timeout | ตรวจ route, DNS, firewall, listener backlog และ server load |
+
+## 6. การแก้ไขเมื่อ service ไม่ register
+
+ตรวจ local_listener ว่าชี้ไปยัง endpoint ที่ถูกต้อง; ตรวจ PDB และ service startup. หลังแก้สาเหตุและได้รับอนุมัติ DBA สามารถขอ registration ใหม่
+
+```sql
+ALTER SYSTEM REGISTER;
+```
+
+จากนั้น lsnrctl services LISTENER และทดสอบ SQL login อีกครั้ง. ไม่ตั้ง local_listener หรือ restart listener/database แบบสุ่ม. หากต้องแก้ listener.ora หรือ tnsnames.ora ให้สำรองไฟล์และขอ change approval ก่อน. Listener restart มีผลต่อการสร้าง connection ใหม่; RAC ใช้ขั้นตอน GI ไม่ใช้คำสั่งนี้แทน srvctl
+
+## 7. Verification และ escalation
+
+- [ ] Endpoint/port ตรงกับ inventory
+- [ ] Service ที่ต้องการปรากฏพร้อม handler ที่รับ connection ได้
+- [ ] Client tnsping สำเร็จ
+- [ ] SQL login และ query สำเร็จจาก client จริง
+- [ ] ตรวจ application connection pool และ alert/log หลังแก้
+- [ ] บันทึกเวลา, error, evidence และ change ที่ทำ (ไม่บันทึก password)
+
+หากต้อง rollback ให้คืน config เดิมตาม change plan และทดสอบซ้ำ; ไม่ kill session หรือ restart DB เพื่อแก้ชั่วคราวโดยไม่มีอนุมัติ. หาก resource utilization สูง ให้ DBA และ application owner วิเคราะห์ร่วมกัน
+
+## 8. Lab
+
+ใช้ Oracle 19c Lab; ทดสอบ alias ถูกต้องและ service name ผิดเพื่อแยก ORA-12154/12514; ตรวจผลจาก lsnrctl services และทดสอบ SQL login. ห้ามจำลอง outage บน production
+
+## References / Revision
+
+[Oracle Listener Control Utility](https://docs.oracle.com/en/database/oracle/oracle-database/manage-listener-utility/index.html)
+
+[Oracle 19c TNS errors](https://docs.oracle.com/en/database/oracle/oracle-database/19/errmg/TNS-00000.html)
+
+[Oracle 19c Testing Connections](https://docs.oracle.com/en/database/oracle/oracle-database/19/netag/testing-connections.html)
+
+v1.0 — ปรับจาก Basic Checks เดิมในหน้านี้ เพิ่ม SQL verification, error decision table และ recovery guardrails; รอทดสอบจริง

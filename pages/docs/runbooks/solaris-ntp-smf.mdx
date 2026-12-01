@@ -1,0 +1,107 @@
+---
+title: "Solaris 11.4 — NTP Client & SMF Inspection"
+---
+
+# Solaris 11.4 — NTP Client & SMF Inspection
+
+*Oracle Solaris 11.4 · Operating System · Solaris*
+
+**Official Reference:** [https://docs.oracle.com/cd/E37838_01/html/E61003/time-4.html](https://docs.oracle.com/cd/E37838_01/html/E61003/time-4.html)
+
+---
+
+> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+
+## 1. วัตถุประสงค์
+
+ตั้ง Solaris 11.4 ให้ sync กับ NTP ที่ได้รับอนุมัติ. Solaris ใช้ SMF จัดการ service ไม่ใช่ systemctl แบบ Linux. ตัวอย่างชื่อ server เป็น placeholder; ไม่ใช้ public pool ในเครือข่ายองค์กรโดยไม่อนุมัติ
+
+## 2. Pre-check
+
+ใช้ privileged role หรือ RBAC ที่ได้รับอนุญาต; บันทึกสถานะเดิมและเวลาระบบ
+
+```bash
+uname -a
+date
+svcs -l svc:/network/ntp:default
+svcs -xv svc:/network/ntp:default
+ls -l /etc/inet/ntp*
+ntpq -pn
+```
+
+ตรวจ connectivity UDP 123, DNS และสิทธิ์ของ NTP service. หากเป็น LDOM ให้ตรวจนโยบายเวลาของ guest/control domain และแอปที่พึ่งพาเวลา
+
+## 3. สร้างหรือแก้ config
+
+ถ้า /etc/inet/ntp.conf ยังไม่มี ให้สร้างจาก template ตาม Oracle; หากมีอยู่แล้ว ให้สำรองก่อนและอย่าเขียนทับ
+
+```bash
+cd /etc/inet
+# ทำเฉพาะเมื่อ ntp.conf ไม่มี
+cp ntp.client ntp.conf
+# กรณีมี config เดิม ให้สำรองก่อนแก้
+cp -p ntp.conf ntp.conf.prechange
+vi ntp.conf
+```
+
+แก้ server entries ให้ตรง policy โดยคง directives สำคัญใน template
+
+```txt
+server ntp1.example.com iburst
+server ntp2.example.com iburst
+```
+
+หาก service ยัง disabled ให้ enable; หาก online อยู่แล้วให้ restart เพื่อใช้ config ใหม่
+
+```bash
+svcadm enable svc:/network/ntp:default
+# กรณีแก้ config ของ service ที่ online
+svcadm restart svc:/network/ntp:default
+```
+
+## 4. ตรวจสอบผล
+
+```bash
+svcs svc:/network/ntp:default
+ntpq -pn
+ntpq -c rv
+date
+```
+
+SMF online หมายถึง daemon ทำงาน แต่ไม่ได้รับรองว่า sync แล้ว. ใน peer table เครื่องหมาย \* หมายถึง selected peer, + คือ candidate ที่ใช้ได้, reach 377 หมายถึงตอบครบ 8 รอบล่าสุด. รอหลาย polling cycles และตรวจ offset ตาม SLA
+
+## 5. Troubleshooting
+
+| อาการ | ตรวจสอบ |
+| --- | --- |
+| disabled/offline | svcs -xv, สิทธิ์, dependency |
+| maintenance | อ่าน log จาก svcs -L; แก้สาเหตุก่อน svcadm clear |
+| Reach 0 | IP, DNS, route, firewall UDP 123, NTP ACL |
+| ไม่มี selected peer | รอ sample; ตรวจ offset/stratum และ upstream |
+| เวลาคลาดมาก | ประสาน owner ของ DB/cluster ก่อนปรับเวลา |
+
+```bash
+svcs -L svc:/network/ntp:default
+svcs -xv svc:/network/ntp:default
+ntpq -pn
+```
+
+อย่าบังคับเปลี่ยนเวลาแบบกระโดดบน production โดยไม่มี maintenance. ตรวจ log path ที่ SMF แสดงแทนการสมมติ path
+
+## 6. Rollback
+
+คืน config เดิมจาก backup แล้ว restart หาก service เดิม online; ถ้าเดิม disabled ให้คืนสถานะ disabled หลัง change ที่ได้รับอนุมัติ. หากไฟล์เดิมไม่มี ให้คืนสภาพเดิมตามบันทึก pre-check. ตรวจ date และ peer table
+
+## 7. Lab
+
+ใช้ Solaris guest แยก; ตั้ง source ที่ถูกต้อง บันทึก output ntpq ก่อน/หลัง ทดลอง source ผิดแล้วคืน config ตรวจว่า SMF กลับ online และเลือก peer ได้
+
+[Oracle: Modifying services configured by a file](https://docs.oracle.com/cd/E37838_01/html/E60998/ecdhr.html)
+
+## แหล่งอ้างอิงและประวัติ
+
+ต้นฉบับ: Solaris Set Up an NTP Client
+
+เอกสารทางการ: [Official documentation](https://docs.oracle.com/cd/E37838_01/html/E61003/time-4.html)
+
+27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง
