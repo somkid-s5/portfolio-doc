@@ -2,30 +2,6 @@
 title: Smart Knowledge Hub
 ---
 
-# Smart Knowledge Hub
+import HomeLanding from '../components/HomeLanding'
 
-**Enterprise Infrastructure Runbooks, Solaris/SPARC Operations & Cloud Engineering Notes** by **Somkid Sodsai** (`System Administrator`).
-
-Field-tested operating procedures, official reference guides, and operational checklists designed for zero-downtime infrastructure, storage, database listener, and security maintenance.
-
----
-
-## Featured Enterprise Runbooks
-
-Explore the curated **Enterprise Runbooks** verified against vendor documentation (Oracle Solaris 11.4, SPARC ILOM, Oracle Database 19c, Linux LVM/Chrony, OpenSSL, OpenSSH, and Windows PowerShell):
-
-- [**Solaris 11.4 — ZFS Pool, Add Disk & Expand LUN**](/docs/runbooks/solaris-zfs-storage) — Pre-checks, `zpool create`, mirrored `vdev` additions, and safe `zpool online -e` LUN expansion.
-- [**SPARC T8 — Oracle ILOM CLI & Hardware Health Check**](/docs/runbooks/sparc-t8-ilom-health) — Fault management (`fmadm`), `/System` sensor & FRU inspection, and ILOM SP connectivity checks.
-- [**Oracle 19c — Listener Health Check & Recovery**](/docs/runbooks/oracle-listener-health) — `lsnrctl status/services`, registration checks, and `tnsping` validation.
-- [**Linux — LVM / XFS / ext4 Online Expansion**](/docs/runbooks/linux-lvm-expansion) — Safe `pvcreate`, `vgextend`, `lvextend -r`, and XFS/ext4 live filesystem resize.
-- [**TLS & SSH Hardening Runbooks**](/docs/runbooks/tls-pfx-conversion) — PFX-to-PEM extraction (`openssl pkcs12`) and safe [`known_hosts` host-key rotation](/docs/runbooks/ssh-host-key-recovery).
-
-Browse all 9 runbooks in [**Enterprise Runbooks →**](/docs/runbooks) or view the [**Docs Overview →**](/docs).
-
----
-
-## Core Documentation & Articles
-
-- [**Documentation Overview**](/docs) — Linux Server Setup, Docker, Kubernetes, GitHub Actions CI/CD, and Terraform IaC.
-- [**Engineering Blog**](/blog) — Articles on Next.js, SSH Key Management, CI/CD Pipelines, and Docker optimization.
-- [**Portfolio Website (smart-th.com)**](https://smart-th.com) — Full career profile, certifications, and project showcase.
+<HomeLanding />

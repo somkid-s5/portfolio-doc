@@ -79,28 +79,9 @@ const config: DocsThemeConfig = {
   },
   footer: {
     content: (
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          width: '100%',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          fontSize: '12px',
-          color: '#94a3b8',
-        }}
-      >
+      <div className="skh-footer-inner">
         <span>© {new Date().getFullYear()} Somkid Sodsai · Smart Knowledge Hub</span>
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '16px',
-            fontFamily: "'IBM Plex Mono', monospace",
-          }}
-        >
+        <div className="skh-footer-links">
           <a href="https://smart-th.com" target="_blank" rel="noopener noreferrer">
             smart-th.com
           </a>
