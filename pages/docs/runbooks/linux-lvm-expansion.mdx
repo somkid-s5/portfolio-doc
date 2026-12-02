@@ -10,7 +10,9 @@ title: "Linux — LVM / XFS / ext4 Online Expansion"
 
 ---
 
-> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+> **Executive Summary (EN):** Online storage provisioning and expansion runbook for RHEL / Oracle Linux 8–9 and Ubuntu linear LVM (`pvcreate`, `vgextend`, `parted resizepart`, `pvresize`, `lvextend`, `xfs_growfs` / `resize2fs`) with pre-checks, `/etc/fstab` UUID verification, and non-destructive rollback guidance.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against Red Hat Enterprise Linux 9 LVM documentation — validate in a staging/lab environment before production execution.
 
 ## 1. วัตถุประสงค์และขอบเขต
 
@@ -70,7 +72,7 @@ sudo blkid /dev/vg_data/lv_data
 
 สำรอง /etc/fstab แล้วเพิ่มเพียงหนึ่งบรรทัดโดยใช้ UUID ที่ได้จาก blkid:
 
-```javascript
+```text
 UUID=REPLACE_WITH_REAL_UUID /u01 xfs defaults 0 0
 ```
 
@@ -172,14 +174,8 @@ Rollback: การขยาย XFS ไม่สามารถย้อนด�
 
 สร้าง VM disposable พร้อม disk 120 GiB สร้าง /u01 100 GiB ตามกรณี A; เขียนไฟล์ทดสอบและบันทึก sha256sum; ขยายอีก 10 GiB จาก VG free แล้วตรวจ checksum และขนาด. ทดสอบ reboot และตรวจ mount. ห้ามใช้ disk จริงเพื่อทดลอง
 
-แหล่งเดิมเพิ่มเติม: คู่มือขยาย LVM Partition บน Linux • Oracle Linux Set LVM Disk • Linux — LVM / Disk Quick Reference
+## แหล่งอ้างอิงทางการ (Official References)
 
-[Red Hat: Physical volumes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/managing-lvm-physical-volumes_configuring-and-managing-logical-volumes) • [Volume groups](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/managing-lvm-volume-groups_configuring-and-managing-logical-volumes)
-
-## แหล่งอ้างอิงและประวัติ
-
-ต้นฉบับ: คู่มือขยาย LVM Partition บน Linux
-
-เอกสารทางการ: [Official documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/basic-logical-volume-management_configuring-and-managing-logical-volumes)
-
-27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง
+- [Red Hat Enterprise Linux 9 — Configuring and Managing Logical Volumes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/basic-logical-volume-management_configuring-and-managing-logical-volumes)
+- [Red Hat — Managing LVM Physical Volumes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/managing-lvm-physical-volumes_configuring-and-managing-logical-volumes)
+- [Red Hat — Managing LVM Volume Groups](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_logical_volumes/managing-lvm-volume-groups_configuring-and-managing-logical-volumes)

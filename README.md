@@ -1,137 +1,68 @@
-<!-- markdownlint-disable MD033 -->
-# SMART KNOWLEDGE HUB ⚡
+# Smart Knowledge Hub (`doc.smart-th.com`)
 
-<div align="center">
-  <a href="https://github.com/Somkid-s5/my-knowledge-hub">
-    <img src="public/overview.jpg" alt="Project Overview" width="100%" style="border-radius: 20px; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);">
-  </a>
+Enterprise infrastructure runbooks and engineering project architecture documentation maintained by **Somkid Sodsai** (System Administrator · Infrastructure & Cloud Engineer).
 
-  <h3 align="center">A Nextra-powered Documentation & Blog Platform</h3>
-
-  <p align="center">
-    Built for the curious mind. Documenting the journey of a Full Stack Developer.
-    <br />
-    <br />
-    <a href="https://smart-knowledge-hub.vercel.app"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://smart-th.com">Portfolio</a>
-    ·
-    <a href="https://github.com/Somkid-s5/my-knowledge-hub/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/Somkid-s5/my-knowledge-hub/issues">Request Feature</a>
-  </p>
-</div>
+- **Live Documentation:** [https://doc.smart-th.com](https://doc.smart-th.com)
+- **Portfolio Profile:** [https://www.smart-th.com](https://www.smart-th.com)
+- **Repository:** [https://github.com/somkid-s5/portfolio-doc](https://github.com/somkid-s5/portfolio-doc)
 
 ---
 
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ol>
-</details>
+## What's Inside
 
-## 🚀 About The Project
+1. **Enterprise Runbooks (`/docs/runbooks`) — 9 Sanitized Procedures**
+   - **Solaris & SPARC:** ZFS pool/vdev/LUN expansion, SPARC T8 Oracle ILOM CLI & hardware health check, Solaris 11.4 NTP & SMF inspection
+   - **Oracle & Enterprise Linux:** Oracle 19c Listener health check & recovery, Linux LVM/XFS/ext4 online expansion, Oracle Linux Chrony NTP client
+   - **Security & Windows:** OpenSSL PFX-to-CRT/Key/Chain conversion, OpenSSH host-key recovery, Windows Server PowerShell read-only ops audit
+2. **Projects & Architecture (`/docs/projects`) — 4 Engineering Overviews**
+   - **InfraHealth** (`Go`, `Wails v2`, `Svelte`, `SQLite`) — Read-only morning health-check desktop app
+   - **SysOps · IT Asset Inventory** (`Next.js`, `NestJS`, `Prisma 7`, `PostgreSQL`) — Internal IT registry with VMware vCenter discovery, RBAC, and audit logging
+   - **NYRA** (`Rust`, `Clap`, `Ratatui`, `Tokio`) — Portable offline-first CLI/TUI diagnostic toolkit and TOML workflow runner
+   - **Cloud Architecture Labs & Study Hub** — 20 GCP Solution Lab Guides (`Portfolio-Lab`, guide-ready) and 5 Certification Study Tracks (`Personal-Knowledge-Base`)
 
-**Smart Knowledge Hub** is a centralized repository for technical documentation, tutorials, and development insights. It is designed to act as a "second brain" — capturing knowledge on everything from DevOps and Cloud Infrastructure to Frontend Development and System Architecture.
+---
 
-The project is built on **Nextra**, utilizing the power of Next.js and MDX to create a high-performance, content-focused website. It complements the main portfolio at [smart-th.com](https://smart-th.com), featuring:
+## Tech Stack
 
-* 🌑 **Premium Dark Mode**: Easy on the eyes with a sleek, modern UI.
-* ✨ **Glassmorphism & Glow Effects**: A distinct visual style using emerald accents (`#10b981`).
-* ⚡ **High Performance**: Static Site Generation (SSG) for lightning-fast load times.
-* 📝 **MDX Support**: Rich content authoring with React components embedded directly in Markdown.
+- **Framework:** Next.js 14 + Nextra 3 (`nextra-theme-docs`)
+- **Language:** TypeScript + MDX
+- **Hosting:** Vercel (`https://doc.smart-th.com`)
 
-### 🛠️ Built With
+## Local Development
 
-* [![Next.js](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-* [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-* [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-* [![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-* [![Nextra](https://img.shields.io/badge/Nextra-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextra.site/)
-
-## 🏁 Getting Started
-
-To get a local copy up and running, follow these simple steps.
-
-### Prerequisites
-
-* Node.js (LTS version recommended)
-* npm or yarn
-
-### Installation
-
-1. Clone the repository
-
-   ```sh
-   git clone https://github.com/Somkid-s5/my-knowledge-hub.git
-   ```
-
-2. Navigate to the project directory
-
-   ```sh
-   cd my-knowledge-hub
-   ```
-
-3. Install dependencies
-
-   ```sh
-   npm install
-   # or
-   yarn install
-   ```
-
-## 💻 Usage
-
-Run the development server to preview your changes locally:
-
-```sh
+```bash
+git clone https://github.com/somkid-s5/portfolio-doc.git
+cd portfolio-doc
+npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-### Creating New Content
-
-* **Documentation**: Add `.md` or `.mdx` files to `pages/docs`.
-* **Blog Posts**: Add `.md` or `.mdx` files to `pages/blog` with appropriate frontmatter (date, description, tags).
-
-## 📂 Project Structure
+Build for production:
 
 ```bash
-portfolio-doc/
-├── pages/
-│   ├── blog/          # Blog posts
-│   ├── docs/          # Technical documentation
-│   ├── _app.tsx       # Global app wrapper
-│   └── _meta.ts       # Top-level site navigation
-├── public/            # Static assets (images, logos)
-├── styles/            # Global theme styling
-├── theme.config.tsx   # Nextra theme configuration
-└── package.json       # Project dependencies
+npm run build
 ```
 
-## 📞 Contact
+## Project Structure
 
-- Website: [smart-th.com](https://smart-th.com)
-- GitHub: [@somkid-s5](https://github.com/somkid-s5)
-
-
+```text
+portfolio-doc/
+├── components/
+│   └── HomeLanding.tsx          # Custom dark editorial landing page
+├── pages/
+│   ├── _app.tsx                 # Global app wrapper
+│   ├── _meta.ts                 # Top-level navigation
+│   ├── index.mdx                # Landing page entry
+│   └── docs/
+│       ├── _meta.ts             # Docs sidebar order
+│       ├── index.mdx            # Documentation overview
+│       ├── runbooks/            # 9 enterprise operational runbooks
+│       └── projects/            # 4 project & architecture overviews
+├── public/
+│   ├── Slogo.png                # Brand mark & favicon
+│   ├── robots.txt               # Search engine directives
+│   └── sitemap.xml              # Full route sitemap
+├── styles/
+│   └── globals.css              # Dark editorial theme overrides
+└── theme.config.tsx             # Nextra theme & dynamic page title config
+```

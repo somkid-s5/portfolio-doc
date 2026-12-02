@@ -8,7 +8,9 @@ title: "PowerShell — Windows Services & Ops Audit"
 
 ---
 
-> **Read-Only Audit First:** คำสั่งในส่วนนี้ออกแบบมาเพื่อตรวจสอบสถานะ Service, WinRM, Patch level และ Event Log โดยไม่เปลี่ยนแปลงการตั้งค่าของเครื่อง
+> **Executive Summary (EN):** Read-only Windows Server PowerShell audit checklist covering service health and WinRM readiness (`Get-Service`), installed hotfix verification (`Get-HotFix`), uptime and 24-hour System Event Log error triage (`Get-WinEvent`), plus `-WhatIf` safe-change guardrails.
+>
+> **Operational Note:** Sanitized enterprise reference runbook — validate in a staging/lab environment before production execution. คำสั่งในส่วนนี้ออกแบบมาเพื่อตรวจสอบสถานะ Service, WinRM, Patch level และ Event Log โดยไม่เปลี่ยนแปลงการตั้งค่าของเครื่อง
 
 ## 1. ตรวจสอบ Windows Services
 

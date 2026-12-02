@@ -152,19 +152,50 @@ const RUNBOOKS: RunbookItem[] = [
   },
 ]
 
-const FOUNDATION_LINKS = [
-  { href: '/docs/linux-server-setup', title: 'Linux Server Setup', detail: 'Hardening, UFW & SSH access' },
-  { href: '/docs/docker-basics', title: 'Docker Basics', detail: 'Containers & Compose workflows' },
-  { href: '/docs/kubernetes-intro', title: 'Kubernetes Introduction', detail: 'Pods, Deployments & Services' },
-  { href: '/docs/github-actions', title: 'GitHub Actions CI/CD', detail: 'Automated build & test pipelines' },
-  { href: '/docs/terraform-intro', title: 'Terraform IaC', detail: 'Declarative cloud provisioning' },
+const PROJECT_LINKS = [
+  {
+    href: '/docs/projects/infrahealth',
+    title: 'InfraHealth',
+    detail: 'Go · Wails v2 · Svelte · SQLite morning health-check desktop app',
+  },
+  {
+    href: '/docs/projects/it-asset-inventory',
+    title: 'SysOps · IT Asset Inventory',
+    detail: 'Next.js · NestJS · PostgreSQL · vCenter discovery & RBAC registry',
+  },
+  {
+    href: '/docs/projects/nyra',
+    title: 'NYRA',
+    detail: 'Portable offline-first Rust CLI, Ratatui TUI & TOML workflow toolkit',
+  },
+  {
+    href: '/docs/projects/cloud-labs',
+    title: 'Cloud Architecture Labs & Study Hub',
+    detail: '20 GCP Solution Lab Guides (guide-ready) & certification study tracks',
+  },
 ]
 
-const BLOG_LINKS = [
-  { href: '/blog/hello-world', title: 'Getting Started with Next.js 14', detail: 'App Router & server rendering notes' },
-  { href: '/blog/ssh-key-management', title: 'SSH Key Management Best Practices', detail: 'Ed25519 keys & authorized_keys hygiene' },
-  { href: '/blog/cicd-pipeline', title: 'Building a CI/CD Pipeline', detail: 'Release automation from commit to production' },
-  { href: '/blog/docker-optimization', title: 'Docker Performance Optimization', detail: 'Multi-stage builds & layer caching' },
+const EXTERNAL_LINKS = [
+  {
+    href: 'https://www.smart-th.com',
+    title: 'Portfolio Profile (www.smart-th.com)',
+    detail: 'Career summary, resume PDF, certifications & project showcase',
+  },
+  {
+    href: 'https://somkid-s5.github.io/infrahealth-showcase/#demo',
+    title: 'InfraHealth Interactive Web Demo',
+    detail: 'Try read-only morning health-check views in the browser',
+  },
+  {
+    href: 'https://github.com/somkid-s5',
+    title: 'GitHub (@somkid-s5)',
+    detail: 'Source code, test suites & infrastructure repositories',
+  },
+  {
+    href: 'https://www.credly.com/users/somkid-sodsai.cc51961a',
+    title: 'Credly Verified Badges',
+    detail: 'OCI, Fortinet & Google Cloud Skill Badges',
+  },
 ]
 
 const TRACK_FILTERS: { key: TrackKey; label: string }[] = [
@@ -187,11 +218,12 @@ export default function HomeLanding() {
       <div className="skh-container">
         <section className="skh-hero" aria-label="Overview">
           <div className="skh-hero-copy">
-            <h1 className="skh-title">Enterprise Runbooks &amp; Infrastructure Notes</h1>
+            <h1 className="skh-title">Enterprise Runbooks &amp; Architecture Docs</h1>
             <p className="skh-lead">
-              Field-tested operating procedures for Oracle Solaris 11.4, SPARC hardware, Oracle
-              Database 19c, Enterprise Linux storage, and security hardening — maintained by{' '}
-              <a href="https://smart-th.com" target="_blank" rel="noopener noreferrer">
+              Sanitized operating procedures for Oracle Solaris 11.4, SPARC T8 hardware, Oracle
+              Database 19c, Enterprise Linux storage, and security hardening — alongside
+              architecture docs for real operations tools maintained by{' '}
+              <a href="https://www.smart-th.com" target="_blank" rel="noopener noreferrer">
                 Somkid Sodsai
               </a>
               .
@@ -200,8 +232,8 @@ export default function HomeLanding() {
               <Link href="/docs/runbooks" className="skh-btn skh-btn-primary">
                 Browse runbooks
               </Link>
-              <Link href="/docs" className="skh-btn skh-btn-secondary">
-                Explore documentation
+              <Link href="/docs/projects" className="skh-btn skh-btn-secondary">
+                Projects &amp; architecture
               </Link>
             </div>
             <dl className="skh-meta-strip">
@@ -210,12 +242,12 @@ export default function HomeLanding() {
                 <dd className="skh-meta-label">Sanitized runbooks</dd>
               </div>
               <div className="skh-meta-item">
-                <dt className="skh-meta-value">5</dt>
-                <dd className="skh-meta-label">Infrastructure guides</dd>
+                <dt className="skh-meta-value">4</dt>
+                <dd className="skh-meta-label">Project architecture docs</dd>
               </div>
               <div className="skh-meta-item">
-                <dt className="skh-meta-value">4</dt>
-                <dd className="skh-meta-label">Engineering articles</dd>
+                <dt className="skh-meta-value">3</dt>
+                <dd className="skh-meta-label">Infrastructure tracks</dd>
               </div>
             </dl>
           </div>
@@ -268,7 +300,8 @@ export default function HomeLanding() {
                 Enterprise Runbooks
               </h2>
               <p className="skh-section-subtitle">
-                Reference-checked operational checklists with read-only pre-checks and safe rollback steps.
+                Reference-checked operational checklists with English executive summaries, read-only
+                pre-checks, and safe rollback steps.
               </p>
             </div>
             <div className="skh-filter-group" role="group" aria-label="Filter runbooks by track">
@@ -303,16 +336,16 @@ export default function HomeLanding() {
           </div>
         </section>
 
-        <section className="skh-section skh-lower-grid" aria-label="Foundations and Engineering Blog">
+        <section className="skh-section skh-lower-grid" aria-label="Projects and External Links">
           <div className="skh-index-panel">
             <div className="skh-index-head">
-              <h2 className="skh-index-title">Infrastructure Foundations</h2>
-              <Link href="/docs" className="skh-index-all">
-                All docs
+              <h2 className="skh-index-title">Projects &amp; Architecture</h2>
+              <Link href="/docs/projects" className="skh-index-all">
+                All projects
               </Link>
             </div>
             <ul className="skh-index-list">
-              {FOUNDATION_LINKS.map((item) => (
+              {PROJECT_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="skh-index-row">
                     <span className="skh-index-name">{item.title}</span>
@@ -325,18 +358,28 @@ export default function HomeLanding() {
 
           <div className="skh-index-panel">
             <div className="skh-index-head">
-              <h2 className="skh-index-title">Engineering Blog</h2>
-              <Link href="/blog" className="skh-index-all">
-                All posts
-              </Link>
+              <h2 className="skh-index-title">Portfolio &amp; Verification</h2>
+              <a
+                href="https://www.smart-th.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="skh-index-all"
+              >
+                smart-th.com ↗
+              </a>
             </div>
             <ul className="skh-index-list">
-              {BLOG_LINKS.map((item) => (
+              {EXTERNAL_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="skh-index-row">
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="skh-index-row"
+                  >
                     <span className="skh-index-name">{item.title}</span>
                     <span className="skh-index-detail">{item.detail}</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

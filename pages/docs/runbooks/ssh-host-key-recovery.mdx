@@ -10,7 +10,9 @@ title: "SSH — Safe Host Key Change Recovery"
 
 ---
 
-> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+> **Executive Summary (EN):** Security-first recovery runbook for OpenSSH `REMOTE HOST IDENTIFICATION HAS CHANGED` warnings, emphasizing out-of-band SHA256 fingerprint verification (`ssh-keygen -lf`) before surgically pruning stale entries with `ssh-keygen -R`.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against OpenSSH documentation — validate in a staging/lab environment before production execution.
 
 ## 1. อาการและความหมาย
 
@@ -52,7 +54,7 @@ ssh-keygen -R server.example.com
 ssh-keygen -R '[server.example.com]:2222'
 ```
 
-ถ้าต้องลบ entry ของ IP ให้ตรวจและลบแยกเฉพาะ IP ที่ได้รับอนุมัติ. Windows PowerShell ใช้ ssh-keygen เช่นเดียวกัน; ไฟล์ปกติอยู่ที่ $HOME.ssh\\known_hosts และสำรองด้วย Copy-Item. ถ้าใช้ custom file ให้ระบุ -f ตาม path จริง
+ถ้าต้องลบ entry ของ IP ให้ตรวจและลบแยกเฉพาะ IP ที่ได้รับอนุมัติ. Windows PowerShell ใช้ `ssh-keygen` เช่นเดียวกัน; ไฟล์ปกติอยู่ที่ `$HOME\.ssh\known_hosts` และสำรองด้วย `Copy-Item`. ถ้าใช้ custom file ให้ระบุ `-f` ตาม path จริง
 
 ## 5. เชื่อมต่ออีกครั้ง
 
@@ -72,12 +74,7 @@ ssh -p 2222 -o StrictHostKeyChecking=ask user@server.example.com
 
 สร้าง SSH server บน VM แยก บันทึก fingerprint จาก console แล้วเชื่อมต่อ. จำลอง rebuild ใน VM disposable และทำตาม runbook; ทดสอบว่าการไม่ยืนยัน fingerprint ทำให้หยุดงาน
 
-[OpenSSH ssh-keygen manual](https://man.openbsd.org/OpenBSD-current/man1/ssh-keygen.1)
+## แหล่งอ้างอิงทางการ (Official References)
 
-## แหล่งอ้างอิงและประวัติ
-
-ต้นฉบับ: REMOTE HOST IDENTIFICATION
-
-เอกสารทางการ: [Official documentation](https://man.openbsd.org/ssh_config.5)
-
-27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง
+- [OpenBSD — `ssh_config(5)` Manual](https://man.openbsd.org/ssh_config.5)
+- [OpenBSD — `ssh-keygen(1)` Manual](https://man.openbsd.org/OpenBSD-current/man1/ssh-keygen.1)

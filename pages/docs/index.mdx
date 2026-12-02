@@ -4,34 +4,37 @@ title: Documentation Overview
 
 # Technical Documentation & Enterprise Runbooks
 
-Welcome to **Smart Knowledge Hub** — practical documentation covering enterprise systems administration, Unix/Linux storage & hardware operations, Oracle Database diagnostics, security hardening, and modern DevOps workflows.
+Welcome to **Smart Knowledge Hub** — operational runbooks and engineering architecture documentation maintained by **Somkid Sodsai** (System Administrator · Infrastructure & Cloud).
 
-## Enterprise Runbooks (New)
+## 1. Enterprise Runbooks (9)
 
-Reference-checked operational guides for production & lab infrastructure:
+Sanitized, reference-checked operational procedures with English executive summaries, read-only pre-checks, verification gates, and rollback guidance:
 
 | Track | Runbooks | Focus |
 | --- | --- | --- |
 | **Solaris & SPARC** | [ZFS Storage](/docs/runbooks/solaris-zfs-storage) · [SPARC T8 ILOM](/docs/runbooks/sparc-t8-ilom-health) · [Solaris NTP & SMF](/docs/runbooks/solaris-ntp-smf) | `zpool`/`zfs`, `fmadm`/`show /System`, `svcadm` |
-| **Database & Linux** | [Oracle 19c Listener](/docs/runbooks/oracle-listener-health) · [Linux LVM Expansion](/docs/runbooks/linux-lvm-expansion) · [Oracle Linux Chrony](/docs/runbooks/oracle-linux-chrony-ntp) | `lsnrctl`, `lvextend -r`, `chronyc` |
+| **Oracle & Linux** | [Oracle 19c Listener](/docs/runbooks/oracle-listener-health) · [Linux LVM Expansion](/docs/runbooks/linux-lvm-expansion) · [Oracle Linux Chrony](/docs/runbooks/oracle-linux-chrony-ntp) | `lsnrctl`, `lvextend`/`xfs_growfs`, `chronyc` |
 | **Security & Windows** | [TLS PFX Conversion](/docs/runbooks/tls-pfx-conversion) · [SSH Host Key Recovery](/docs/runbooks/ssh-host-key-recovery) · [PowerShell Ops](/docs/runbooks/windows-powershell-ops) | OpenSSL, OpenSSH `known_hosts`, WinRM/Services |
 
 See all guides in [**Enterprise Runbooks →**](/docs/runbooks).
 
 ---
 
-## Infrastructure & DevOps Foundations
+## 2. Projects & Architecture (4)
 
-- [**Linux Server Setup**](/docs/linux-server-setup) — Initial hardening, UFW firewall, and SSH key setup
-- [**Docker Basics**](/docs/docker-basics) — Containers, Compose stacks, and runtime management
-- [**Kubernetes Introduction**](/docs/kubernetes-intro) — Pods, Deployments, Services, and Ingress concepts
-- [**GitHub Actions CI/CD**](/docs/github-actions) — Automated testing, linting, and deployment pipelines
-- [**Terraform IaC**](/docs/terraform-intro) — Declarative cloud infrastructure provisioning
+Architecture overviews, security boundaries, and verified test summaries for real tools and structured cloud labs:
+
+- [**InfraHealth**](/docs/projects/infrahealth) — Read-only Windows desktop morning health-check app (`Go`, `Wails v2`, `Svelte`, `SQLite`)
+- [**SysOps · IT Asset Inventory**](/docs/projects/it-asset-inventory) — Internal IT asset, VM, database & credential registry with VMware vCenter discovery (`Next.js`, `NestJS`, `Prisma 7`, `PostgreSQL`)
+- [**NYRA**](/docs/projects/nyra) — Portable offline-first Rust CLI/TUI diagnostic toolkit and TOML workflow runner (`Rust`, `Clap`, `Ratatui`, `Tokio`)
+- [**Cloud Architecture Labs & Study Hub**](/docs/projects/cloud-labs) — 20 GCP Solution Lab Guides (`Portfolio-Lab`, guide-ready) & 5 Certification Study Tracks (`Personal-Knowledge-Base`)
+
+See all architecture notes in [**Projects & Architecture →**](/docs/projects).
 
 ---
 
 ## Cross-Links
 
-- [Engineering Blog](/blog)
-- [Portfolio Profile (`smart-th.com`)](https://smart-th.com)
+- [Portfolio Profile (`www.smart-th.com`)](https://www.smart-th.com)
+- [GitHub (`@somkid-s5`)](https://github.com/somkid-s5)
 - [Credly Badges](https://www.credly.com/users/somkid-sodsai.cc51961a)

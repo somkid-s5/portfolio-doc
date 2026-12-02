@@ -12,10 +12,6 @@ const meta = {
       timestamp: false,
     },
   },
-  blog: {
-    title: 'Blog',
-    type: 'page',
-  },
   docs: {
     title: 'Docs',
     type: 'page',
@@ -23,7 +19,7 @@ const meta = {
   portfolio: {
     title: 'Back to Portfolio ↗',
     type: 'page',
-    href: 'https://smart-th.com',
+    href: 'https://www.smart-th.com',
     newWindow: true,
   },
 }

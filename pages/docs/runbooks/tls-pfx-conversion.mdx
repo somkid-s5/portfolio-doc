@@ -10,11 +10,13 @@ title: "TLS — Convert PFX to CRT, Key & Chain"
 
 ---
 
-> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+> **Executive Summary (EN):** OpenSSL 3.x procedure for extracting PEM leaf certificates, CA chains, and `chmod 600` private keys from PKCS#12 (`.pfx`) bundles, verifying SPKI public-key hashes, assembling `fullchain.pem`, and safely reloading Apache HTTP Server (`mod_ssl`).
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against OpenSSL 3.0 and Apache `mod_ssl` documentation — validate in a staging/lab environment before production execution.
 
 ## 1. วัตถุประสงค์
 
-PFX หรือ PKCS#12 เก็บ certificate, private key และอาจมี CA certificates. CRT อาจเป็น PEM หรือ DER; ตัวอย่างนี้สร้าง PEM. Private key ต้องเป็นความลับ ห้ามส่งผ่าน chat, Notion หรือ email ที่ไม่ได้รับอนุญาต
+PFX หรือ PKCS#12 เก็บ certificate, private key และอาจมี CA certificates. CRT อาจเป็น PEM หรือ DER; ตัวอย่างนี้สร้าง PEM. Private key ต้องเป็นความลับ ห้ามส่งผ่าน chat, wiki สาธารณะ หรือ email ที่ไม่ได้รับอนุญาต
 
 ## 2. Pre-check
 
@@ -75,7 +77,7 @@ expected: cert.crt: OK. ถ้าหลาย intermediates ให้รวม�
 
 สำรอง config และ cert/key เดิม; วางไฟล์ตาม directory/ownership/SELinux policy ของ OS. ตัวอย่าง RHEL-family:
 
-```javascript
+```apache
 SSLEngine on
 SSLCertificateFile /etc/pki/tls/certs/fullchain.pem
 SSLCertificateKeyFile /etc/pki/tls/private/cert.key
@@ -110,18 +112,13 @@ curl -I https://web.example.com/
 | hostname mismatch | ตรวจ SAN และ SNI |
 | reload failed | ตรวจ configtest, permissions, SELinux, service log |
 
-Rollback: คืน config และคู่ cert/key เดิมที่ยังใช้ได้, configtest, reload, ตรวจจาก client. เก็บ key ใน approved vault และกำจัดไฟล์ชั่วคราวตาม policy. ห้ามอัปโหลดไฟล์ key จริงลง Notion
+Rollback: คืน config และคู่ cert/key เดิมที่ยังใช้ได้, configtest, reload, ตรวจจาก client. เก็บ key ใน approved vault และกำจัดไฟล์ชั่วคราวตาม policy. ห้ามอัปโหลดไฟล์ key จริงลงระบบเอกสารหรือ repository ใดๆ
 
 ## 8. Lab
 
 ใช้ self-signed test identity ที่สร้างเฉพาะ Lab สร้าง PFX, extract และเปรียบเทียบ public-key hash; ทดลอง chain mismatch ด้วย test CA. ห้ามใช้ private key จริงใน Lab ที่แชร์กับบุคคลอื่น
 
-[Apache mod_ssl](https://httpd.apache.org/docs/2.4/mod/mod_ssl.html)
+## แหล่งอ้างอิงทางการ (Official References)
 
-## แหล่งอ้างอิงและประวัติ
-
-ต้นฉบับ: Convert a pfx certificate to crt and key files
-
-เอกสารทางการ: [Official documentation](https://docs.openssl.org/3.0/man1/openssl-pkcs12/)
-
-27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง
+- [OpenSSL 3.0 — `openssl-pkcs12` Manual](https://docs.openssl.org/3.0/man1/openssl-pkcs12/)
+- [Apache HTTP Server 2.4 — `mod_ssl` Documentation](https://httpd.apache.org/docs/2.4/mod/mod_ssl.html)

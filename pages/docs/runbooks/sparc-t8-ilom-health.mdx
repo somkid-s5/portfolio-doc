@@ -10,7 +10,9 @@ title: "SPARC T8 — Oracle ILOM CLI & Hardware Health Check"
 
 ---
 
-> v1.0 • 27 พ.ย. 2026 • ตรวจสอบกับ Oracle Documentation แล้ว • รอ Lab/Production validation
+> **Executive Summary (EN):** Out-of-band Oracle ILOM CLI procedure for SPARC T8 servers covering read-only hardware telemetry (`show /System`, `show faulty`, `fmadm faulty`), safe host console access (`start /HOST/console`), and change-gated power/reset guardrails.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against Oracle SPARC T8 / ILOM 5.1 documentation — validate in a staging/lab environment before production execution.
 
 ## 1. ขอบเขต
 
@@ -102,12 +104,9 @@ svcs -xv
 
 ทบทวน read-only commands จาก ILOM Lab หรือ hardware ที่ได้รับอนุญาต. เก็บตัวอย่างผลแบบ redacted. การทดสอบ power/reset ใช้เครื่องนอก production เท่านั้น
 
-[SPARC T8 power on](https://docs.oracle.com/cd/E79179_01/html/E82092/z40003881438311.html) • [Host console](https://docs.oracle.com/cd/E79179_01/html/E82092/z40001381388942.html) • [ILOM 5.1 fault management](https://docs.oracle.com/en/servers/management/ilom/5.1.x/user-guide/fault-management-shell-session-task-and-applicable-cli-target.html)
+## แหล่งอ้างอิงทางการ (Official References)
 
-## แหล่งอ้างอิง
-
-ต้นฉบับ: คู่มือคำสั่งพื้นฐาน  ILOM CLI
-
-[Oracle Official Documentation](https://docs.oracle.com/cd/E79179_01/html/E80510/z4000ca11329396.html)
-
-Revision 1.0 — เขียนใหม่จากต้นฉบับ เพิ่ม safety gates, verification และ recovery
+- [Oracle SPARC T8 Administration Guide — ILOM CLI](https://docs.oracle.com/cd/E79179_01/html/E80510/z4000ca11329396.html)
+- [SPARC T8 — Powering On the Host](https://docs.oracle.com/cd/E79179_01/html/E82092/z40003881438311.html)
+- [SPARC T8 — Accessing the Host Console](https://docs.oracle.com/cd/E79179_01/html/E82092/z40001381388942.html)
+- [Oracle ILOM 5.1 — Fault Management Shell](https://docs.oracle.com/en/servers/management/ilom/5.1.x/user-guide/fault-management-shell-session-task-and-applicable-cli-target.html)

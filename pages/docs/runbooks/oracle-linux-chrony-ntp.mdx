@@ -10,13 +10,15 @@ title: "Oracle Linux — NTP Client with Chrony"
 
 ---
 
-> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+> **Executive Summary (EN):** Client-mode NTP synchronization runbook for Oracle Linux / RHEL 8–9 using Chrony (`chronyd` / `chronyc`), covering `/etc/chrony.conf` configuration, `chronyc sources -v` / `tracking` verification, clock-step safety, and rollback.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against Oracle Linux Chrony documentation — validate in a staging/lab environment before production execution.
 
 ## 1. หลักการและขอบเขต
 
 NTP ทำให้เวลาระบบตรงกันเพื่อความถูกต้องของ logs, TLS, authentication และ database. Chrony คือชุดโปรแกรมที่มี chronyd (daemon) และ chronyc (client ควบคุม/ตรวจสอบ). Timezone เป็นการแสดงผลเวลา ไม่ใช่การ sync
 
-ใช้ client mode เท่านั้น ไม่เปิด NTP server ให้เครื่องอื่นโดยอัตโนมัติ. ตัวอย่าง [ntp1.example.com](http://ntp1.example.com) และ [ntp2.example.com](http://ntp2.example.com) ต้องเปลี่ยนเป็นแหล่งเวลาที่องค์กรอนุมัติ
+ใช้ client mode เท่านั้น ไม่เปิด NTP server ให้เครื่องอื่นโดยอัตโนมัติ. ตัวอย่าง `ntp1.example.com` และ `ntp2.example.com` ต้องเปลี่ยนเป็นแหล่งเวลาที่องค์กรอนุมัติ
 
 ## 2. Pre-check
 
@@ -96,12 +98,7 @@ chronyc -n sources -v
 
 ใช้ VM แยก: บันทึก tracking ก่อนตั้งค่า เปลี่ยน source เป็น NTP ของ Lab ตรวจ \^\* และ Reach; ทดลอง DNS ผิดใน Lab แล้วคืน config ตรวจว่ากลับมา sync. ห้ามจำลอง clock jump บน production
 
-[Oracle Linux 8: Configuring Network Time](https://docs.oracle.com/en/operating-systems/oracle-linux/8/network/network-ConfiguringNetworkTime.html)
+## แหล่งอ้างอิงทางการ (Official References)
 
-## แหล่งอ้างอิงและประวัติ
-
-ต้นฉบับ: Oracle Linux Set NTP
-
-เอกสารทางการ: [Official documentation](https://docs.oracle.com/en/learn/ol-chrony/index.html)
-
-27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง
+- [Oracle Linux — Configure Chrony NTP](https://docs.oracle.com/en/learn/ol-chrony/index.html)
+- [Oracle Linux 8 — Configuring Network Time](https://docs.oracle.com/en/operating-systems/oracle-linux/8/network/network-ConfiguringNetworkTime.html)

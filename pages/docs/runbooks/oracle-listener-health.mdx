@@ -10,7 +10,9 @@ title: "Oracle 19c — Listener Health Check & Recovery"
 
 ---
 
-> v1.0 • ตรวจสอบกับ Oracle Net Services Documentation • 27 พ.ย. 2026 • ยังไม่ได้ทดสอบกับ Production
+> **Executive Summary (EN):** Diagnostic and recovery runbook for Oracle Database 19c single-instance / CDB-PDB Net Listener covering `lsnrctl status/services`, `tnsping` and SQL*Plus client checks, `v$instance`/`v$pdbs` verification, TNS error triage (`ORA-12154`/`12541`/`12514`/`12519`), and `ALTER SYSTEM REGISTER`.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against Oracle Net Services 19c documentation — validate in a staging/lab environment before production execution.
 
 ## 1. เป้าหมายและขอบเขต
 
@@ -44,7 +46,7 @@ SELECT sys_context('USERENV','CON_NAME') AS container_name FROM dual;
 SELECT 1 FROM dual;
 ```
 
-หากไม่ใช้ TNS alias สามารถใช้ Easy Connect เช่น sqlplus -L app_readonly@//[db.example.com:1521/appsvc.example.com](http://db.example.com:1521/appsvc.example.com) โดยแทนค่าจริง. ตรวจ firewall, DNS และ port ด้วยเครื่องมือที่อนุมัติ
+หากไม่ใช้ TNS alias สามารถใช้ Easy Connect เช่น `sqlplus -L app_readonly@//db.example.com:1521/appsvc.example.com` โดยแทนค่าจริง. ตรวจ firewall, DNS และ port ด้วยเครื่องมือที่อนุมัติ
 
 ## 4. ตรวจจาก Database (DBA)
 
@@ -100,12 +102,8 @@ ALTER SYSTEM REGISTER;
 
 ใช้ Oracle 19c Lab; ทดสอบ alias ถูกต้องและ service name ผิดเพื่อแยก ORA-12154/12514; ตรวจผลจาก lsnrctl services และทดสอบ SQL login. ห้ามจำลอง outage บน production
 
-## References / Revision
+## แหล่งอ้างอิงทางการ (Official References)
 
-[Oracle Listener Control Utility](https://docs.oracle.com/en/database/oracle/oracle-database/manage-listener-utility/index.html)
-
-[Oracle 19c TNS errors](https://docs.oracle.com/en/database/oracle/oracle-database/19/errmg/TNS-00000.html)
-
-[Oracle 19c Testing Connections](https://docs.oracle.com/en/database/oracle/oracle-database/19/netag/testing-connections.html)
-
-v1.0 — ปรับจาก Basic Checks เดิมในหน้านี้ เพิ่ม SQL verification, error decision table และ recovery guardrails; รอทดสอบจริง
+- [Oracle Listener Control Utility (`lsnrctl`)](https://docs.oracle.com/en/database/oracle/oracle-database/manage-listener-utility/index.html)
+- [Oracle 19c TNS Error Messages](https://docs.oracle.com/en/database/oracle/oracle-database/19/errmg/TNS-00000.html)
+- [Oracle 19c Testing Connections](https://docs.oracle.com/en/database/oracle/oracle-database/19/netag/testing-connections.html)

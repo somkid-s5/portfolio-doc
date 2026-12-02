@@ -10,7 +10,9 @@ title: "Solaris 11.4 — NTP Client & SMF Inspection"
 
 ---
 
-> คู่มือฉบับ 1.0 • ตรวจสอบกับเอกสารทางการ 27 พ.ย. 2026 • ยังไม่ได้รัน Lab หรือ Production จริง
+> **Executive Summary (EN):** Procedure for configuring an Oracle Solaris 11.4 NTP client using SMF (`svc:/network/ntp:default`), editing `/etc/inet/ntp.conf` safely, verifying peer synchronization via `ntpq -pn`, and troubleshooting SMF maintenance states.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against Oracle Solaris 11.4 documentation — validate in a staging/lab environment before production execution.
 
 ## 1. วัตถุประสงค์
 
@@ -96,12 +98,7 @@ ntpq -pn
 
 ใช้ Solaris guest แยก; ตั้ง source ที่ถูกต้อง บันทึก output ntpq ก่อน/หลัง ทดลอง source ผิดแล้วคืน config ตรวจว่า SMF กลับ online และเลือก peer ได้
 
-[Oracle: Modifying services configured by a file](https://docs.oracle.com/cd/E37838_01/html/E60998/ecdhr.html)
+## แหล่งอ้างอิงทางการ (Official References)
 
-## แหล่งอ้างอิงและประวัติ
-
-ต้นฉบับ: Solaris Set Up an NTP Client
-
-เอกสารทางการ: [Official documentation](https://docs.oracle.com/cd/E37838_01/html/E61003/time-4.html)
-
-27 พ.ย. 2026 — v1.0 เขียนใหม่ เพิ่ม pre-check, verification, troubleshooting และแนวทางกู้คืน; สถานะ Review จนกว่าจะทดสอบกับ environment จริง
+- [Oracle Solaris 11.4 — Setting Up an NTP Client](https://docs.oracle.com/cd/E37838_01/html/E61003/time-4.html)
+- [Oracle Solaris 11.4 — Modifying SMF Services Configured by a File](https://docs.oracle.com/cd/E37838_01/html/E60998/ecdhr.html)

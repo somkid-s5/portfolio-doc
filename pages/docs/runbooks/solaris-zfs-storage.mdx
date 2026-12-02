@@ -10,7 +10,9 @@ title: "Solaris 11.4 — ZFS Pool, Add Disk & Expand LUN"
 
 ---
 
-> v1.0 • 27 พ.ย. 2026 • ตรวจสอบกับ Oracle Documentation แล้ว • รอ Lab/Production validation
+> **Executive Summary (EN):** Step-by-step storage procedure for Oracle Solaris 11.4 ZFS data pools covering read-only pre-checks (`zpool status`, `iostat -En`, `cfgadm -al`), dry-run pool/vdev creation (`zpool create -n` / `zpool add -n`), and live SAN LUN expansion (`zpool online -e`) with rollback guardrails.
+>
+> **Operational Note:** Sanitized enterprise reference runbook cross-checked against Oracle Solaris 11.4 documentation — validate in a staging/lab environment before production execution.
 
 ## 1. ขอบเขตและหลักการ
 
@@ -119,14 +121,9 @@ iostat -En
 
 ใช้ Solaris VM แยกพร้อม virtual disks ใหม่ สร้าง mirrored datapool และ dataset, เขียนไฟล์ตรวจ checksum, เพิ่มขนาด virtual disk ทั้งคู่แล้ว online -e และตรวจ capacity; ทดลองเพิ่ม mirrored vdev เฉพาะ Lab
 
-ต้นฉบับเพิ่มเติม: ADD DISK TO POOL • NEW DISK ON SOLARIS
+## แหล่งอ้างอิงทางการ (Official References)
 
-[Creating pools](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/creating-zfs-storage-pools.html) • [Adding devices](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/adding-devices-storage-pool.html) • [Root pool practices](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/root-pool-creation-practices.html)
-
-## แหล่งอ้างอิง
-
-ต้นฉบับ: เพิ่มขนาดดิสก์ Solaris
-
-[Oracle Official Documentation](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/taking-devices-storage-pool-offline-or-returning-online.html)
-
-Revision 1.0 — เขียนใหม่จากต้นฉบับ เพิ่ม safety gates, verification และ recovery
+- [Oracle Solaris 11.4 — Taking Devices Offline or Returning Online (`zpool online -e`)](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/taking-devices-storage-pool-offline-or-returning-online.html)
+- [Oracle Solaris 11.4 — Creating ZFS Storage Pools](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/creating-zfs-storage-pools.html)
+- [Oracle Solaris 11.4 — Adding Devices to a Storage Pool](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/adding-devices-storage-pool.html)
+- [Oracle Solaris 11.4 — Root Pool Creation Practices](https://docs.oracle.com/en/operating-systems/solaris/oracle-solaris/11.4/manage-zfs/root-pool-creation-practices.html)

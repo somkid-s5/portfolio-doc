@@ -1,0 +1,55 @@
+---
+title: "InfraHealth — Read-Only Morning Health Check App"
+---
+
+# InfraHealth — Read-Only Morning Health Check App
+
+*Go · Wails v2 · Svelte · SQLite · Windows x64 Desktop · Public Preview (`v1.1.4-preview`)*
+
+**Links:** [GitHub Repository](https://github.com/somkid-s5/infrahealth) · [Interactive Browser Demo](https://somkid-s5.github.io/infrahealth-showcase/#demo) · [52s Walkthrough Video](https://somkid-s5.github.io/infrahealth-showcase/media/walkthrough.mp4) · [Quick Start Guide](https://somkid-s5.github.io/infrahealth-showcase/docs/quick-start.html)
+
+---
+
+> **Summary:** InfraHealth consolidates daily read-only infrastructure health checks (Windows/Linux memory, Active Directory, Oracle Database, hardware controllers, and SSH/SFTP/HTTP service checks) into a single local-first Windows desktop application so systems administrators can start morning rounds from one dashboard.
+>
+> **Development Transparency:** Designed from real on-premises SysAdmin morning-round workflows and built using an **AI-assisted development workflow** with automated Go and Svelte test suites. The public preview ships with empty configuration; the web demo uses synthetic sample data.
+
+## 1. Problem & Operational Goal
+
+During routine morning operations across heterogeneous enterprise environments, administrators typically switch between SSH terminals, PowerShell consoles, Oracle utilities, and hardware portals to verify basic system health. InfraHealth replaces manual multi-tool checks with a **read-only, single-screen health round** that stores configuration and check history locally on the operator's workstation.
+
+## 2. Supported Check Modules (Read-Only)
+
+| Check Suite | Read-Only Telemetry Collected |
+| --- | --- |
+| **Server Memory** | Memory utilization and available capacity on Windows and Linux hosts |
+| **Active Directory** | Domain Controller reachability, core services, replication health, DNS, and time sync |
+| **Oracle Database** | Listener status, database instance state, tablespace/storage, and OS filesystem checks |
+| **Hardware Controllers** | Controller and component fault/temperature status reported by target hardware |
+| **Service Checks** | Host CPU/memory/filesystem & ZFS checks via SSH, SFTP availability, and HTTP API health |
+
+## 3. Architecture
+
+InfraHealth is packaged as a native Windows x64 desktop binary using **Wails v2**, pairing a concurrent **Go** backend with a **Svelte** frontend and embedded local **SQLite** storage (`modernc.org/sqlite`):
+
+```text
+Svelte Desktop UI (Dashboard / Systems / History / Settings)
+        │  Wails v2 IPC bindings
+        ▼
+Go Backend Core
+  ├─ internal/coordinator  — orchestrates morning-round runs & target scheduling
+  ├─ internal/checker      — domain parsers (Linux/Windows memory, AD, Oracle, ZFS, hardware)
+  ├─ internal/runner       — read-only remote transports (SSH host-key verification, SFTP, HTTP)
+  └─ internal/persistence  — local SQLite database for targets, encrypted credentials & run history
+```
+
+**Security & Isolation Principles:**
+- **Read-only by design:** Checks query status without mutating remote server state; operators supply least-privilege read-only credentials.
+- **Local-first storage:** No central server or external cloud telemetry; all targets, credentials, and run history remain on the local machine.
+- **Explicit SSH host-key verification:** SSH and SFTP targets require host fingerprint confirmation before trusting connections.
+
+## 4. Verification & Release Status
+
+- **Automated Testing:** Verified with `go test ./...` (18 Go packages with real fixture files under `testdata/` for Linux memory, ZFS pools/devices, host CPU/filesystems, and fabric switches), `npm test --prefix frontend` (88 Svelte unit tests), and `npm run check --prefix frontend`.
+- **Distribution:** Windows x64 NSIS installer published at [`v1.1.4-preview`](https://github.com/somkid-s5/infrahealth/releases/tag/v1.1.4-preview) with SHA-256 checksums.
+- **Honest Preview Caveat:** The preview installer is currently unsigned (Windows SmartScreen may show an unknown publisher warning) and is intended for controlled evaluation rather than enterprise-wide rollout without code signing.
