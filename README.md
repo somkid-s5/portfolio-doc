@@ -4,7 +4,7 @@
 
 **Enterprise runbooks & engineering documentation**
 
-[![Knowledge Hub project cover](https://raw.githubusercontent.com/somkid-s5/portfolio-site/07f798eae932ed1cb2163a86c2191651b59287e2/public/work/portfolio-doc.png)](https://doc.smart-th.com)
+[![Knowledge Hub project cover](assets/readme/cover.png)](https://doc.smart-th.com)
 
 [Live documentation](https://doc.smart-th.com) · [Portfolio](https://www.smart-th.com)
 
@@ -40,7 +40,7 @@ Enterprise infrastructure runbooks and engineering project architecture document
 
 ## Product preview
 
-The project cover above is shared from the portfolio's December 2026 update. Explore the current documentation directly:
+The cover above is the December 2026 portfolio artwork, stored in this repository. Explore the current documentation directly:
 
 | View | Link |
 | --- | --- |
