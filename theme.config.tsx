@@ -13,24 +13,19 @@ const config: DocsThemeConfig = {
         color: '#f1f5f9',
       }}
     >
-      <span
+      <img
+        src="/Slogo.png"
+        alt="Smart Knowledge Hub"
+        width={28}
+        height={28}
         style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: '26px',
-          height: '26px',
+          width: '28px',
+          height: '28px',
           borderRadius: '6px',
-          border: '1px solid rgba(16, 185, 129, 0.45)',
-          backgroundColor: 'rgba(16, 185, 129, 0.12)',
-          color: '#34d399',
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: '12px',
-          fontWeight: 600,
+          objectFit: 'cover',
+          display: 'block',
         }}
-      >
-        S_
-      </span>
+      />
       <span>Smart Knowledge Hub</span>
     </span>
   ),
@@ -55,6 +50,9 @@ const config: DocsThemeConfig = {
         name="description"
         content="Enterprise infrastructure runbooks, Solaris/SPARC operations, Oracle 19c administration, Linux LVM/Chrony, TLS/SSH hardening, and cloud notes by Somkid Sodsai."
       />
+      <link rel="icon" type="image/png" href="/Slogo.png?v=2" />
+      <link rel="shortcut icon" type="image/png" href="/Slogo.png?v=2" />
+      <link rel="apple-touch-icon" href="/Slogo.png?v=2" />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link
