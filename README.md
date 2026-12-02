@@ -1,4 +1,20 @@
-# Smart Knowledge Hub (`doc.smart-th.com`)
+<div align="center">
+
+# SMART — Knowledge Hub
+
+**Enterprise runbooks & engineering documentation**
+
+[![Knowledge Hub project cover](https://raw.githubusercontent.com/somkid-s5/portfolio-site/07f798eae932ed1cb2163a86c2191651b59287e2/public/work/portfolio-doc.png)](https://doc.smart-th.com)
+
+[Live documentation](https://doc.smart-th.com) · [Portfolio](https://www.smart-th.com)
+
+![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![Nextra](https://img.shields.io/badge/Nextra-3-222222)
+![MDX](https://img.shields.io/badge/MDX-Documentation-f9ac00)
+
+</div>
+
+## Overview
 
 Enterprise infrastructure runbooks and engineering project architecture documentation maintained by **Somkid Sodsai** (System Administrator · Infrastructure & Cloud Engineer).
 
@@ -8,7 +24,7 @@ Enterprise infrastructure runbooks and engineering project architecture document
 
 ---
 
-## What's Inside
+## Features and content
 
 1. **Enterprise Runbooks (`/docs/runbooks`) — 9 Sanitized Procedures**
    - **Solaris & SPARC:** ZFS pool/vdev/LUN expansion, SPARC T8 Oracle ILOM CLI & hardware health check, Solaris 11.4 NTP & SMF inspection
@@ -22,18 +38,28 @@ Enterprise infrastructure runbooks and engineering project architecture document
 
 ---
 
-## Tech Stack
+## Product preview
+
+The project cover above is shared from the portfolio's December 2026 update. Explore the current documentation directly:
+
+| View | Link |
+| --- | --- |
+| Documentation homepage | [Knowledge Hub](https://doc.smart-th.com) |
+| Operational procedures | [Runbooks](https://doc.smart-th.com/docs/runbooks) |
+| Project architecture and labs | [Engineering projects](https://doc.smart-th.com/docs/projects) |
+
+## Tech stack
 
 - **Framework:** Next.js 14 + Nextra 3 (`nextra-theme-docs`)
 - **Language:** TypeScript + MDX
 - **Hosting:** Vercel (`https://doc.smart-th.com`)
 
-## Local Development
+## Local development
 
 ```bash
 git clone https://github.com/somkid-s5/portfolio-doc.git
 cd portfolio-doc
-npm install
+npm ci
 npm run dev
 ```
 
@@ -43,7 +69,7 @@ Build for production:
 npm run build
 ```
 
-## Project Structure
+## Project structure
 
 ```text
 portfolio-doc/
