@@ -48,6 +48,26 @@ The cover above is the December 2026 portfolio artwork, stored in this repositor
 | Operational procedures | [Runbooks](https://doc.smart-th.com/docs/runbooks) |
 | Project architecture and labs | [Engineering projects](https://doc.smart-th.com/docs/projects) |
 
+
+<!-- readme-gallery:start -->
+## Live website screenshots
+
+Captured from the public website by the repository screenshot workflow.
+
+### Documentation homepage
+
+![Documentation homepage](assets/readme/screenshots/home.png)
+
+### Runbook index
+
+![Runbook index](assets/readme/screenshots/runbooks.png)
+
+### Engineering documentation
+
+![Engineering documentation](assets/readme/screenshots/projects.png)
+
+<!-- readme-gallery:end -->
+
 ## Tech stack
 
 - **Framework:** Next.js 14.2 + Nextra 3.3 (`nextra-theme-docs`)
