@@ -50,7 +50,7 @@ The cover above is the December 2026 portfolio artwork, stored in this repositor
 
 ## Tech stack
 
-- **Framework:** Next.js 14 + Nextra 3 (`nextra-theme-docs`)
+- **Framework:** Next.js 14.2 + Nextra 3.3 (`nextra-theme-docs`)
 - **Language:** TypeScript + MDX
 - **Hosting:** Vercel (`https://doc.smart-th.com`)
 
@@ -68,6 +68,15 @@ Build for production:
 ```bash
 npm run build
 ```
+
+## Verification
+
+```bash
+npm run lint
+npm run build
+```
+
+The repository documents sanitized operational procedures and project designs. It does not imply that every cloud lab was deployed or that every procedure has been validated against every production environment.
 
 ## Project structure
 
