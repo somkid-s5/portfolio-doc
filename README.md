@@ -4,7 +4,7 @@
 
 **Enterprise runbooks & engineering documentation**
 
-[![Knowledge Hub project cover](assets/readme/cover.png)](https://doc.smart-th.com)
+[![Knowledge Hub project cover](assets/readme/cover.svg)](https://doc.smart-th.com)
 
 [Live documentation](https://doc.smart-th.com) · [Portfolio](https://www.smart-th.com)
 
